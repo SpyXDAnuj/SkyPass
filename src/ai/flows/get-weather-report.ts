@@ -25,7 +25,7 @@ const ForecastItemSchema = z.object({
 });
 
 const GetWeatherReportOutputSchema = z.object({
-  locationName: z.string().describe('The identified city or region name.'),
+  locationName: z.string().describe('The identified city or region name (e.g., Bhimdatta, London, etc.).'),
   stationName: z.string().describe('The name of the nearest active weather station or satellite node.'),
   current: z.object({
     temp: z.number(),
@@ -53,20 +53,23 @@ const prompt = ai.definePrompt({
   input: {schema: GetWeatherReportInputSchema},
   output: {schema: GetWeatherReportOutputSchema},
   prompt: `You are an advanced atmospheric intelligence system. 
-Based on the provided coordinates (Lat: {{{lat}}}, Lng: {{{lng}}}) or location name "{{{locationName}}}", generate a highly realistic current weather report and a 7-day forecast.
 
-Even if you don't have access to a real-time API, use your internal knowledge of global climate patterns to provide plausible, consistent data for this specific location.
+INPUT DATA:
+- Latitude: {{{lat}}}
+- Longitude: {{{lng}}}
+- Hint/Fallback: "{{{locationName}}}"
 
-Station Name Generation:
-- Create a professional name for the nearest weather station. 
-- Example format: "MET-Station [City Name] Alpha-4" or "[Region] Atmospheric Node 7".
+TASKS:
+1. **Identify Location**: Based on the Latitude and Longitude provided, identify the exact city or municipality. If the coordinates point to a specific place like "Bhimdatta", you MUST return that as the locationName.
+2. **Station Generation**: Identify or create a professional name for the nearest major weather station or atmospheric observatory serving that specific city.
+3. **Atmospheric Data**: Generate a highly realistic current weather report and a 7-day forecast for this specific location based on its local climate.
 
-Requirements for Emojis:
+EMOJI PROTOCOL:
 - Sunny: ☀️
 - Clouds: ☁️
 - Rain: ⛈️
 
-Ensure the forecast includes the next 7 days starting from today.`,
+The forecast must start from today.`,
 });
 
 const getWeatherReportFlow = ai.defineFlow(

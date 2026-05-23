@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { doc } from "firebase/firestore";
 import { Badge } from "@/components/ui/badge";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
+import { toast } from "@/hooks/use-toast";
 
 export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
@@ -67,12 +68,21 @@ export default function StudioPage() {
     const fetchWeather = async (lat?: number, lng?: number) => {
       try {
         setLoadingWeather(true);
-        const report = await getWeatherReport({ lat, lng, locationName: "Current Location" });
+        const report = await getWeatherReport({ 
+          lat, 
+          lng, 
+          locationName: "Current Geo-Position" 
+        });
         setWeatherData(report);
         setError(null);
       } catch (err) {
         console.error("Weather fetch failed:", err);
         setError("Failed to synchronize with atmospheric sensors.");
+        toast({
+          variant: "destructive",
+          title: "Signal Lost",
+          description: "Could not establish link with local station."
+        });
       } finally {
         setLoadingWeather(false);
       }
@@ -83,9 +93,12 @@ export default function StudioPage() {
         (position) => {
           fetchWeather(position.coords.latitude, position.coords.longitude);
         },
-        () => {
+        (geoError) => {
+          console.warn("Geolocation denied or failed:", geoError.message);
+          // Fallback if user denies location
           fetchWeather();
-        }
+        },
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
       );
     } else {
       fetchWeather();
