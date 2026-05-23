@@ -13,7 +13,6 @@ import {
   LogOut,
   LayoutDashboard,
   Radio,
-  Shield,
   MapPin,
   Calendar,
   Zap,
@@ -39,7 +38,7 @@ export default function StudioPage() {
     if (!authLoading && !user) {
       router.push("/login");
     }
-    if (!userLoading && userData && !userData.location) {
+    if (!userLoading && userData && !userData.location?.country) {
       router.push("/setup");
     }
   }, [user, authLoading, userLoading, userData, router]);
@@ -81,7 +80,7 @@ export default function StudioPage() {
           </Button>
           <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:bg-secondary/50" onClick={() => router.push("/setup")}>
             <MapPin className="w-4 h-4" />
-            Station Relink
+            Region Update
           </Button>
         </nav>
 
@@ -101,7 +100,6 @@ export default function StudioPage() {
             variant="ghost" 
             className="w-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/10 rounded-xl"
             onClick={() => {
-              // Actual Firebase signout logic could go here
               router.push("/login");
             }}
           >
@@ -117,19 +115,19 @@ export default function StudioPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-primary">
               <Radio className="w-4 h-4 animate-pulse" />
-              <span className="text-[10px] uppercase font-headline tracking-widest font-bold">Live Feed Active</span>
+              <span className="text-[10px] uppercase font-headline tracking-widest font-bold">Live Satellite Feed</span>
             </div>
             <h1 className="text-4xl font-bold font-headline tracking-tight">
-              {userData?.location?.city || "Local"} Station
+              {userData?.location?.country || "Global"} Hub
             </h1>
             <p className="text-muted-foreground font-body text-sm">
-              Current feed from the nearest weather station terminal.
+              Current atmospheric data from the nearest monitoring station.
             </p>
           </div>
           <div className="flex items-center gap-4">
             <div className="px-4 py-2 bg-green-500/10 rounded-full border border-green-500/30 flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-[10px] font-headline font-bold text-green-500 uppercase tracking-widest">Station Synced</span>
+              <span className="text-[10px] font-headline font-bold text-green-500 uppercase tracking-widest">Linked</span>
             </div>
           </div>
         </header>
@@ -139,9 +137,8 @@ export default function StudioPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Calendar className="w-5 h-5 text-primary" />
-              <h2 className="text-xl font-bold font-headline uppercase tracking-tight">Live Weather Forecast</h2>
+              <h2 className="text-xl font-bold font-headline uppercase tracking-tight">7-Day Atmospheric Forecast</h2>
             </div>
-            <span className="text-[10px] text-muted-foreground font-headline uppercase tracking-widest">Next 7 Cycles</span>
           </div>
           
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -165,10 +162,10 @@ export default function StudioPage() {
 
         {/* Real-time Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard icon={Thermometer} label="Station Temp" value="22.8°C" trend="+0.4°" status="stable" />
-          <StatCard icon={Wind} label="Wind Speed" value="12.4 kt" trend="-1.2 kt" status="decreasing" />
-          <StatCard icon={Droplets} label="Moisture" value="48%" trend="+2%" status="rising" />
-          <StatCard icon={Activity} label="Air Pressure" value="1013 hPa" trend="0" status="stable" />
+          <StatCard icon={Thermometer} label="Ambient Temp" value="22.8°C" trend="+0.4°" status="stable" />
+          <StatCard icon={Wind} label="Velocity" value="12.4 kt" trend="-1.2 kt" status="decreasing" />
+          <StatCard icon={Droplets} label="Humidity" value="48%" trend="+2%" status="rising" />
+          <StatCard icon={Activity} label="Pressure" value="1013 hPa" trend="0" status="stable" />
         </div>
       </main>
     </div>
