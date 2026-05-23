@@ -4,7 +4,7 @@
  *
  * - getWeatherReport - A function that generates weather data for a specific location.
  * - GetWeatherReportInput - The input type (lat/lng).
- * - GetWeatherReportOutput - The detailed atmospheric report.
+ * - GetWeatherReportOutput - The detailed atmospheric report including nearest weather station.
  */
 
 import {ai} from '@/ai/genkit';
@@ -26,6 +26,7 @@ const ForecastItemSchema = z.object({
 
 const GetWeatherReportOutputSchema = z.object({
   locationName: z.string().describe('The identified city or region name.'),
+  stationName: z.string().describe('The name of the nearest active weather station or satellite node.'),
   current: z.object({
     temp: z.number(),
     condition: z.string(),
@@ -55,6 +56,10 @@ const prompt = ai.definePrompt({
 Based on the provided coordinates (Lat: {{{lat}}}, Lng: {{{lng}}}) or location name "{{{locationName}}}", generate a highly realistic current weather report and a 7-day forecast.
 
 Even if you don't have access to a real-time API, use your internal knowledge of global climate patterns to provide plausible, consistent data for this specific location.
+
+Station Name Generation:
+- Create a professional name for the nearest weather station. 
+- Example format: "MET-Station [City Name] Alpha-4" or "[Region] Atmospheric Node 7".
 
 Requirements for Emojis:
 - Sunny: ☀️

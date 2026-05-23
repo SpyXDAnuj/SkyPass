@@ -23,7 +23,8 @@ import {
   Eye,
   Waves,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Wifi
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,6 @@ export default function StudioPage() {
           fetchWeather(position.coords.latitude, position.coords.longitude);
         },
         () => {
-          // Fallback if permission denied
           fetchWeather();
         }
       );
@@ -162,7 +162,7 @@ export default function StudioPage() {
             <Loader2 className="w-12 h-12 text-primary animate-spin" />
             <div className="text-center">
               <p className="text-xs uppercase tracking-[0.4em] font-black text-primary animate-pulse">Detecting Coordinates</p>
-              <p className="text-muted-foreground text-[10px] uppercase tracking-widest">Synchronizing with Nearest Weather Station...</p>
+              <p className="text-muted-foreground text-[10px] uppercase tracking-widest">Connecting to Nearest Station...</p>
             </div>
           </div>
         ) : error ? (
@@ -175,14 +175,14 @@ export default function StudioPage() {
           <>
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-8">
               <div className="space-y-4">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <Badge variant="outline" className="px-3 py-1 border-primary/30 text-primary bg-primary/5 rounded-full flex items-center gap-2">
                     <Radio className="w-3 h-3 animate-pulse" />
                     <span className="text-[9px] uppercase tracking-[0.2em] font-black">Live Satellite Feed</span>
                   </Badge>
-                  <Badge variant="outline" className="px-3 py-1 border-green-500/30 text-green-500 bg-green-500/5 rounded-full flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
-                    <span className="text-[9px] uppercase tracking-[0.2em] font-black">Link Active</span>
+                  <Badge variant="outline" className="px-3 py-1 border-accent/30 text-accent bg-accent/5 rounded-full flex items-center gap-2">
+                    <Wifi className="w-3 h-3" />
+                    <span className="text-[9px] uppercase tracking-[0.2em] font-black">{weatherData?.stationName}</span>
                   </Badge>
                 </div>
                 <div className="space-y-1">
@@ -190,7 +190,7 @@ export default function StudioPage() {
                     {weatherData?.locationName}
                   </h1>
                   <p className="text-muted-foreground font-body text-lg max-w-xl">
-                    Real-time atmospheric monitoring for the <span className="text-white font-bold">{getSeason()}</span> cycle. 
+                    Live telemetry via <span className="text-white font-bold">{weatherData?.stationName}</span> for the current <span className="text-white font-bold">{getSeason()}</span> cycle. 
                   </p>
                 </div>
               </div>
@@ -269,7 +269,7 @@ export default function StudioPage() {
                   </div>
                   <h2 className="text-3xl font-black font-headline uppercase tracking-tighter">7-Day Projection</h2>
                 </div>
-                <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Updated: AI Real-Time</p>
+                <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Source: {weatherData?.stationName}</p>
               </div>
               
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-6">
