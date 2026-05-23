@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
@@ -55,7 +56,7 @@ export default function StudioPage() {
   }, [user, authLoading, router]);
 
   const getSeason = () => {
-    if (!currentTime) return "Loading...";
+    if (!currentTime) return "Current";
     const month = currentTime.getMonth();
     if (month >= 2 && month <= 4) return "Spring";
     if (month >= 5 && month <= 7) return "Summer";
@@ -73,14 +74,8 @@ export default function StudioPage() {
     { day: "Sun", temp: 25, condition: "Sunny", emoji: "☀️" },
   ];
 
-  if (authLoading || userLoading || !currentTime) return (
-    <div className="h-screen flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-4">
-        <RefreshCw className="w-12 h-12 text-primary animate-spin" />
-        <p className="text-[10px] uppercase font-bold tracking-[0.5em] text-primary">Establishing Satellite Link...</p>
-      </div>
-    </div>
-  );
+  // Simplified loading: only hide content if we are definitely redirected or have no user yet
+  if (authLoading && !user) return null;
 
   return (
     <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20">
@@ -111,10 +106,10 @@ export default function StudioPage() {
           <div className="bg-white/5 p-5 rounded-3xl mb-6 border border-white/5">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent text-sm font-black border border-accent/30 shadow-inner">
-                {user?.email?.[0].toUpperCase()}
+                {user?.email?.[0].toUpperCase() || "A"}
               </div>
               <div className="overflow-hidden">
-                <p className="text-xs font-black tracking-tight truncate">{userData?.firstName || 'Unknown Operator'}</p>
+                <p className="text-xs font-black tracking-tight truncate">{userData?.firstName || user?.displayName || 'Operator'}</p>
                 <p className="text-[9px] text-muted-foreground uppercase tracking-widest font-bold">Authorized Access</p>
               </div>
             </div>
@@ -146,7 +141,7 @@ export default function StudioPage() {
             </div>
             <div className="space-y-1">
               <h1 className="text-6xl font-black font-headline tracking-tighter text-white">
-                {userData?.location?.country || "Global Terminal"}
+                {userData?.location?.country || "Atmosphere"}
               </h1>
               <p className="text-muted-foreground font-body text-lg max-w-xl">
                 Real-time atmospheric monitoring for the <span className="text-white font-bold">{getSeason()}</span> cycle. 
@@ -157,7 +152,7 @@ export default function StudioPage() {
             <div className="text-right">
               <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground mb-1">Local Terminal Time</p>
               <p className="text-3xl font-black font-headline tabular-nums leading-none">
-                {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {currentTime ? currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : "00:00:00"}
               </p>
             </div>
             <div className="w-px h-10 bg-white/10" />
