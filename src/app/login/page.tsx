@@ -10,34 +10,42 @@ import { ArrowDown, Mail, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const auth = useAuth();
+  const router = useRouter();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulation of login
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push("/studio");
+    } catch (error: any) {
       toast({
-        title: "Access Denied",
-        description: "Please register your account first or use Google sign-in.",
+        title: "Authentication Failed",
+        description: error.message || "Invalid credentials. Please try again.",
         variant: "destructive",
       });
-    }, 1500);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="relative min-h-[200vh] bg-background text-foreground selection:bg-primary/30 scroll-smooth">
-      {/* Dynamic Background Elements */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-accent/5 blur-[150px] rounded-full" />
         <div className="absolute top-[20%] right-[10%] w-64 h-32 bg-white/5 blur-[80px] cloud-float" />
       </div>
 
-      {/* Main Login Viewport */}
       <section className="h-screen flex flex-col items-center justify-center px-6 relative z-10">
         <div className="max-w-md w-full space-y-12">
           <AtmosphericGreeting />
@@ -52,6 +60,8 @@ export default function LoginPage() {
                     id="email" 
                     type="email" 
                     placeholder="name@skypass.com" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     className="pl-10 h-12 bg-background/50 border-border focus:ring-primary"
                     required
                   />
@@ -68,6 +78,8 @@ export default function LoginPage() {
                     id="pass" 
                     type="password" 
                     placeholder="••••••••" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     className="pl-10 h-12 bg-background/50 border-border focus:ring-primary"
                     required
                   />
@@ -91,7 +103,6 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* Secondary Social/Register Viewport (Revealed via Scroll) */}
       <section className="h-screen flex flex-col items-center justify-center px-6 relative z-10 bg-gradient-to-t from-background via-background/90 to-transparent">
         <div className="max-w-md w-full text-center space-y-10">
           <div className="space-y-4">
@@ -129,7 +140,6 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* Footer Meta */}
       <footer className="absolute bottom-8 left-0 right-0 text-center text-[10px] text-muted-foreground font-headline uppercase tracking-[0.3em] z-20">
         &copy; SkyPass Systems // Atmosphere Verifier v1.0
       </footer>

@@ -1,0 +1,45 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Extended user information stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["aviator", "analyst", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "AtmosphericReport": {
+      "title": "Atmospheric Report",
+      "description": "Technical weather data reports.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "altitude": { "type": "number", "description": "Altitude in feet" },
+        "pressure": { "type": "number", "description": "Pressure in hPa" },
+        "temperature": { "type": "number" },
+        "condition": { "type": "string" },
+        "reportedBy": { "type": "string", "description": "User UID" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile data"
+    },
+    "/reports/{reportId}": {
+      "schema": "AtmosphericReport",
+      "description": "Global atmospheric reports"
+    }
+  }
+}

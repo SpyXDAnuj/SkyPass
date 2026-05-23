@@ -9,28 +9,68 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
+import { useAuth, useFirestore } from "@/firebase";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: ""
+  });
   const router = useRouter();
+  const auth = useAuth();
+  const db = useFirestore();
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Mock registration
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+      const user = userCredential.user;
+
+      const userData = {
+        uid: user.uid,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        role: "aviator",
+        createdAt: serverTimestamp()
+      };
+
+      setDoc(doc(db, "users", user.uid), userData)
+        .catch(async (error) => {
+          const permissionError = new FirestorePermissionError({
+            path: `users/${user.uid}`,
+            operation: 'create',
+            requestResourceData: userData
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
+
       toast({
         title: "Registration Success",
-        description: "Your profile is active. Please log in.",
+        description: "Your atmospheric profile is now active.",
       });
-      router.push("/login");
-    }, 2000);
+      router.push("/studio");
+    } catch (error: any) {
+      toast({
+        title: "Registration Failed",
+        description: error.message || "Could not initialize profile.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="relative min-h-screen sky-gradient flex items-center justify-center px-6 py-12 overflow-hidden">
-      {/* Background Ambience */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 blur-[120px] rounded-full" />
       </div>
@@ -54,14 +94,28 @@ export default function RegisterPage() {
               <Label htmlFor="firstName" className="text-muted-foreground font-body">First Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input id="firstName" placeholder="John" className="pl-10 h-12 bg-background/50 border-border" required />
+                <Input 
+                  id="firstName" 
+                  placeholder="John" 
+                  className="pl-10 h-12 bg-background/50 border-border" 
+                  required 
+                  value={formData.firstName}
+                  onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+                />
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="lastName" className="text-muted-foreground font-body">Last Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input id="lastName" placeholder="Doe" className="pl-10 h-12 bg-background/50 border-border" required />
+                <Input 
+                  id="lastName" 
+                  placeholder="Doe" 
+                  className="pl-10 h-12 bg-background/50 border-border" 
+                  required 
+                  value={formData.lastName}
+                  onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+                />
               </div>
             </div>
           </div>
@@ -70,7 +124,15 @@ export default function RegisterPage() {
             <Label htmlFor="email" className="text-muted-foreground font-body">Email Protocol</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input id="email" type="email" placeholder="john.doe@sky.com" className="pl-10 h-12 bg-background/50 border-border" required />
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="john.doe@sky.com" 
+                className="pl-10 h-12 bg-background/50 border-border" 
+                required 
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+              />
             </div>
           </div>
 
@@ -78,7 +140,15 @@ export default function RegisterPage() {
             <Label htmlFor="password" className="text-muted-foreground font-body">Secure Keyphrase</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input id="password" type="password" placeholder="••••••••" className="pl-10 h-12 bg-background/50 border-border" required />
+              <Input 
+                id="password" 
+                type="password" 
+                placeholder="••••••••" 
+                className="pl-10 h-12 bg-background/50 border-border" 
+                required 
+                value={formData.password}
+                onChange={(e) => setFormData({...formData, password: e.target.value})}
+              />
             </div>
           </div>
 
@@ -99,10 +169,6 @@ export default function RegisterPage() {
             </p>
           </div>
         </form>
-
-        <p className="text-center text-[10px] text-muted-foreground/50 font-headline uppercase tracking-[0.4em]">
-          Secure encryption standard // TLS 1.3 Active
-        </p>
       </div>
     </div>
   );

@@ -2,12 +2,27 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Chrome } from "lucide-react";
+import { useAuth } from "@/firebase";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { toast } from "@/hooks/use-toast";
 
 export function GoogleSignInButton() {
-  const handleGoogleSignIn = () => {
-    // Firebase Google Sign In logic would go here
-    window.location.href = "https://firebase.google.com/docs/auth/web/google-signin";
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push("/studio");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Google Auth Failed",
+        description: error.message || "Could not link with Google.",
+      });
+    }
   };
 
   return (
