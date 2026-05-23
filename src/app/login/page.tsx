@@ -5,7 +5,7 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowDown, Mail, Lock, ShieldCheck } from "lucide-react";
+import { ArrowDown, Mail, Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
@@ -105,9 +105,6 @@ export default function LoginPage() {
       <section className="h-screen flex flex-col items-center justify-center px-6 relative z-10 bg-gradient-to-t from-background via-background/90 to-transparent">
         <div className="max-w-md w-full text-center space-y-10">
           <div className="space-y-4">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary mb-4">
-              <ShieldCheck className="w-8 h-8 text-accent" />
-            </div>
             <h2 className="text-3xl font-bold font-headline">Rapid Onboarding</h2>
             <p className="text-muted-foreground font-body">Use your existing digital signature for instant access to atmospheric data.</p>
           </div>
