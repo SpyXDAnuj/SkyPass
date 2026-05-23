@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
@@ -53,10 +52,7 @@ export default function StudioPage() {
     if (!authLoading && !user) {
       router.push("/login");
     }
-    if (!userLoading && userData && !userData.location?.country) {
-      router.push("/setup");
-    }
-  }, [user, authLoading, userLoading, userData, router]);
+  }, [user, authLoading, router]);
 
   const getSeason = () => {
     if (!currentTime) return "Loading...";
@@ -105,10 +101,6 @@ export default function StudioPage() {
             <LayoutDashboard className="w-5 h-5" />
             <span className="font-headline text-sm font-bold">Command Center</span>
           </Button>
-          <Button variant="ghost" className="w-full h-12 justify-start gap-4 text-muted-foreground hover:bg-white/5 rounded-2xl" onClick={() => router.push("/setup")}>
-            <MapPin className="w-5 h-5" />
-            <span className="font-headline text-sm">Target Region</span>
-          </Button>
           <Button variant="ghost" className="w-full h-12 justify-start gap-4 text-muted-foreground hover:bg-white/5 rounded-2xl">
             <Compass className="w-5 h-5" />
             <span className="font-headline text-sm">Global Sat-Map</span>
@@ -154,7 +146,7 @@ export default function StudioPage() {
             </div>
             <div className="space-y-1">
               <h1 className="text-6xl font-black font-headline tracking-tighter text-white">
-                {userData?.location?.country || "Global"}
+                {userData?.location?.country || "Global Terminal"}
               </h1>
               <p className="text-muted-foreground font-body text-lg max-w-xl">
                 Real-time atmospheric monitoring for the <span className="text-white font-bold">{getSeason()}</span> cycle. 

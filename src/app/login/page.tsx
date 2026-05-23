@@ -1,4 +1,3 @@
-
 "use client";
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -25,7 +24,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.push("/setup");
+      router.push("/studio");
     } catch (error: any) {
       toast({
         title: "Authentication Failed",
