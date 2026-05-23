@@ -1,4 +1,3 @@
-
 "use client";
 
 import { AtmosphericGreeting } from "@/components/auth/AtmosphericGreeting";
@@ -50,10 +49,10 @@ export default function LoginPage() {
         <div className="max-w-md w-full space-y-12">
           <AtmosphericGreeting />
 
-          <form onSubmit={handleSubmit} className="space-y-6 glass-morphism p-8 rounded-2xl shadow-2xl">
+          <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-2xl shadow-2xl">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-muted-foreground font-body">Clearance Email</Label>
+                <Label htmlFor="email" className="text-muted-foreground font-body">Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input 
@@ -69,8 +68,8 @@ export default function LoginPage() {
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="pass" className="text-muted-foreground font-body">Security Key</Label>
-                  <Link href="#" className="text-xs text-accent hover:underline font-body">Identity Rescue?</Link>
+                  <Label htmlFor="pass" className="text-muted-foreground font-body">Password</Label>
+                  <Link href="#" className="text-xs text-accent hover:underline font-body">Forgot Password?</Link>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
