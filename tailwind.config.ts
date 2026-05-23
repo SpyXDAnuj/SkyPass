@@ -1,4 +1,6 @@
-import type {Config} from 'tailwindcss';
+
+import type {Config} from 'tailwind-merge';
+import { fontFamily } from "tailwindcss/defaultTheme";
 
 export default {
   darkMode: ['class'],
@@ -10,8 +12,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['Inter', ...fontFamily.sans],
+        headline: ['Space Grotesk', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {
@@ -96,4 +98,4 @@ export default {
     },
   },
   plugins: [require('tailwindcss-animate')],
-} satisfies Config;
+} satisfies any;

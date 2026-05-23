@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "sky-night",
+      "description": "A deep night sky with faint stars and clouds.",
+      "imageUrl": "https://picsum.photos/seed/sky-night/1920/1080",
+      "imageHint": "night sky clouds"
+    },
+    {
+      "id": "sky-day",
+      "description": "A clear blue sky with soft white clouds.",
+      "imageUrl": "https://picsum.photos/seed/sky-day/1920/1080",
+      "imageHint": "blue sky clouds"
+    }
+  ]
+}
