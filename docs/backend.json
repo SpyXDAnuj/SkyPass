@@ -11,6 +11,14 @@
         "lastName": { "type": "string" },
         "email": { "type": "string", "format": "email" },
         "role": { "type": "string", "enum": ["aviator", "analyst", "admin"] },
+        "location": {
+          "type": "object",
+          "properties": {
+            "country": { "type": "string" },
+            "province": { "type": "string" },
+            "city": { "type": "string" }
+          }
+        },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email"]

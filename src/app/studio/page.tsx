@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useUser, useFirestore, useCollection } from "@/firebase";
+import { useUser, useFirestore, useDoc } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { 
@@ -9,25 +9,17 @@ import {
   Wind, 
   Thermometer, 
   Droplets, 
-  TrendingUp, 
   Activity,
   LogOut,
   LayoutDashboard,
-  Navigation,
-  Shield
+  Satellite,
+  Shield,
+  MapPin,
+  Calendar
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { collection, query, orderBy, limit } from "firebase/firestore";
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip as ChartTooltip, 
-  ResponsiveContainer 
-} from "recharts";
+import { doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function StudioPage() {
@@ -35,29 +27,33 @@ export default function StudioPage() {
   const router = useRouter();
   const db = useFirestore();
 
+  const userDocRef = useMemo(() => {
+    if (!db || !user) return null;
+    return doc(db, "users", user.uid);
+  }, [db, user]);
+
+  const { data: userData, loading: userLoading } = useDoc(userDocRef);
+
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
     }
-  }, [user, authLoading, router]);
+    if (!userLoading && userData && !userData.location) {
+      router.push("/setup");
+    }
+  }, [user, authLoading, userLoading, userData, router]);
 
-  const reportsQuery = useMemo(() => {
-    if (!db) return null;
-    return query(collection(db, "reports"), orderBy("timestamp", "desc"), limit(20));
-  }, [db]);
-
-  const { data: reports, loading: reportsLoading } = useCollection(reportsQuery);
-
-  const mockChartData = [
-    { name: '00:00', temp: 15, pressure: 1013 },
-    { name: '04:00', temp: 12, pressure: 1011 },
-    { name: '08:00', temp: 18, pressure: 1015 },
-    { name: '12:00', temp: 24, pressure: 1012 },
-    { name: '16:00', temp: 22, pressure: 1010 },
-    { name: '20:00', temp: 17, pressure: 1014 },
+  const forecast = [
+    { day: "Mon", temp: 22, condition: "sunny", emoji: "☀️" },
+    { day: "Tue", temp: 19, condition: "clouds", emoji: "☁️" },
+    { day: "Wed", temp: 18, condition: "rain", emoji: "🌧️" },
+    { day: "Thu", temp: 24, condition: "sunny", emoji: "☀️" },
+    { day: "Fri", temp: 21, condition: "clouds", emoji: "☁️" },
+    { day: "Sat", temp: 20, condition: "clouds", emoji: "☁️" },
+    { day: "Sun", temp: 23, condition: "sunny", emoji: "☀️" },
   ];
 
-  if (authLoading) return (
+  if (authLoading || userLoading) return (
     <div className="h-screen flex items-center justify-center bg-background">
       <Activity className="w-10 h-10 text-primary animate-spin" />
     </div>
@@ -79,13 +75,9 @@ export default function StudioPage() {
             <LayoutDashboard className="w-4 h-4" />
             Dashboard
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground">
-            <Navigation className="w-4 h-4" />
-            Flight Paths
-          </Button>
-          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground">
-            <TrendingUp className="w-4 h-4" />
-            Atmosphere Analysis
+          <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground" onClick={() => router.push("/setup")}>
+            <MapPin className="w-4 h-4" />
+            Change Location
           </Button>
         </nav>
 
@@ -96,7 +88,7 @@ export default function StudioPage() {
             </div>
             <div className="overflow-hidden">
               <p className="text-xs font-medium truncate">{user?.email}</p>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Aviator Tier</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Active Link</p>
             </div>
           </div>
           <Button 
@@ -114,16 +106,44 @@ export default function StudioPage() {
       <main className="flex-1 overflow-auto p-6 md:p-10 space-y-8">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-3xl font-bold font-headline">Atmospheric Studio</h1>
-            <p className="text-muted-foreground font-body">Live telemetry from the upper troposphere.</p>
+            <h1 className="text-3xl font-bold font-headline">
+              {userData?.location?.city || "Atmospheric"} Studio
+            </h1>
+            <p className="text-muted-foreground font-body">
+              Synced via {userData?.location?.city ? "Weather Satellite GS-9" : "Local Telemetry"}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="px-4 py-2 bg-secondary/30 rounded-full border border-border flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-xs font-headline uppercase tracking-widest">System Nominal</span>
+              <Satellite className="w-4 h-4 text-primary animate-pulse" />
+              <span className="text-xs font-headline uppercase tracking-widest">Orbital Link Active</span>
             </div>
           </div>
         </header>
+
+        {/* 7-Day Forecast */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 text-accent">
+            <Calendar className="w-5 h-5" />
+            <h2 className="text-xl font-bold font-headline uppercase tracking-tight">7-Day Forecast</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+            {forecast.map((f, i) => (
+              <Card key={i} className="glass-morphism border-border/50 hover:border-primary/50 transition-all group">
+                <CardContent className="pt-6 text-center space-y-3">
+                  <p className="text-xs font-headline uppercase tracking-widest text-muted-foreground">{f.day}</p>
+                  <div className="text-4xl group-hover:scale-125 transition-transform duration-300">
+                    {f.emoji}
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-2xl font-bold font-headline">{f.temp}°</p>
+                    <p className="text-[10px] uppercase text-muted-foreground font-headline tracking-tighter">{f.condition}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -131,55 +151,6 @@ export default function StudioPage() {
           <StatCard icon={Wind} label="Wind Velocity" value="14.8 kt" trend="-2.4%" />
           <StatCard icon={Droplets} label="Humidity" value="44%" trend="+0.5%" />
           <StatCard icon={Cloud} label="Cloud Ceiling" value="12,500 ft" trend="Stable" />
-        </div>
-
-        {/* Charts and Reports */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          <Card className="lg:col-span-2 glass-morphism border-border/50">
-            <CardHeader>
-              <CardTitle className="font-headline text-lg">Temperature Variance (24h)</CardTitle>
-            </CardHeader>
-            <CardContent className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={mockChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#2a2a2a" />
-                  <XAxis dataKey="name" stroke="#666" fontSize={12} />
-                  <YAxis stroke="#666" fontSize={12} />
-                  <ChartTooltip 
-                    contentStyle={{ backgroundColor: '#14171a', border: '1px solid #333' }}
-                    itemStyle={{ color: '#fff' }}
-                  />
-                  <Line type="monotone" dataKey="temp" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ fill: 'hsl(var(--primary))' }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-morphism border-border/50">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="font-headline text-lg">Local Reports</CardTitle>
-              <Button size="sm" variant="outline" className="text-xs h-7">View All</Button>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {reportsLoading ? (
-                Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)
-              ) : reports && reports.length > 0 ? (
-                reports.map((report: any) => (
-                  <div key={report.id} className="p-3 bg-secondary/20 rounded-lg border border-border/50 flex justify-between items-center">
-                    <div>
-                      <p className="text-sm font-medium">{report.condition || "Clear Skies"}</p>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{report.altitude} FT // {new Date(report.timestamp?.seconds * 1000).toLocaleTimeString()}</p>
-                    </div>
-                    <span className="text-accent font-mono text-sm">{report.temperature}°</span>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-10 text-muted-foreground font-body italic text-sm">
-                  No reports logged in this sector.
-                </div>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </main>
     </div>
