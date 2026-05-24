@@ -33,7 +33,6 @@ const sendVerificationCodeFlow = ai.defineFlow(
     outputSchema: SendVerificationCodeOutputSchema,
   },
   async (input) => {
-    // Generate a 6-digit code as requested
     const code = Math.floor(100000 + Math.random() * 899999).toString();
     
     const transporter = nodemailer.createTransport({

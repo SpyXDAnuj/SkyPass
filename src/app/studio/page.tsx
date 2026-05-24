@@ -77,7 +77,6 @@ export default function StudioPage() {
         let finalLng = lng;
         let ipInfo = null;
 
-        // Optimized IP Geolocation tracking
         try {
           const ipResponse = await fetch('https://ipapi.co/json/');
           ipInfo = await ipResponse.json();
@@ -98,7 +97,6 @@ export default function StudioPage() {
         setWeatherData(report);
         setError(null);
 
-        // Save last known location to user profile
         if (db && user && ipInfo?.city) {
           updateDoc(doc(db, "users", user.uid), {
             "location.lastCity": ipInfo.city,
@@ -146,7 +144,6 @@ export default function StudioPage() {
 
   return (
     <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden">
-      {/* Sidebar */}
       <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
         <div className="flex items-center gap-4 mb-16">
           <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 ring-1 ring-white/20">
@@ -210,7 +207,6 @@ export default function StudioPage() {
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 overflow-auto p-6 lg:p-12 space-y-12 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_50%)] relative">
         {loadingWeather ? (
           <div className="h-full flex flex-col items-center justify-center space-y-6">
@@ -233,16 +229,13 @@ export default function StudioPage() {
                <p className="text-muted-foreground">Real-time satellite tracking of atmospheric anomalies.</p>
             </header>
             <div className="relative aspect-video w-full bg-black/40 rounded-[3rem] border border-white/5 overflow-hidden glass-morphism shadow-2xl group">
-               {/* Mock Map Visualization */}
                <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/map/1920/1080')] bg-cover bg-center opacity-40 grayscale group-hover:grayscale-0 transition-all duration-1000" />
                <div className="absolute inset-0 bg-primary/10 mix-blend-overlay" />
                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent,black_80%)]" />
                
-               {/* Radar Effect */}
                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-primary/20 rounded-full animate-ping opacity-20" />
                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] border border-primary/30 rounded-full animate-pulse opacity-10" />
 
-               {/* Marker */}
                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary flex flex-col items-center gap-2">
                  <div className="relative">
                    <div className="absolute -inset-4 bg-primary/20 rounded-full blur-xl animate-pulse" />
@@ -253,7 +246,6 @@ export default function StudioPage() {
                  </div>
                </div>
 
-               {/* UI Overlays */}
                <div className="absolute bottom-10 left-10 space-y-2">
                  <Badge variant="outline" className="bg-black/60 border-primary/40 text-primary uppercase text-[8px] tracking-[0.2em] px-4 py-1">Sat-Link Active</Badge>
                  <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-mono">
@@ -311,7 +303,7 @@ export default function StudioPage() {
                       {weatherData?.current.temp.toFixed(1)}°C
                     </h3>
                   </div>
-                  <div className="text-[120px] drop-shadow-[0_0_50px_rgba(59,130,246,0.3)] animate-bounce duration-[4000ms]">
+                  <div className="text-[120px] drop-shadow-[0_0_50px_rgba(59,130,246,0.3)] animate-bounce [animation-duration:4s]">
                     {weatherData?.forecast[0].emoji}
                   </div>
                 </CardHeader>
