@@ -3,7 +3,7 @@
 /**
  * @fileOverview A high-speed Genkit flow for custom password reset code generation and delivery.
  * 
- * - sendResetCode - Generates a 5-digit code and handles the delivery logic.
+ * - sendResetCode - Generates a 5-digit code and handles the delivery logic via Gmail.
  */
 
 import { ai } from '@/ai/genkit';
@@ -36,7 +36,7 @@ const sendResetCodeFlow = ai.defineFlow(
     // Immediate code generation for maximum speed
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     
-    // Setup transporter using the provided App Password
+    // Setup transporter using the provided SkyPass App Password
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {

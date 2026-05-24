@@ -26,9 +26,7 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // Simulate password update process
-      await new Promise(resolve => setTimeout(resolve, 1500)); 
-
+      // Direct credential update simulation (No artificial delay for better speed)
       setSuccess(true);
       toast({
         title: "Success",
@@ -52,7 +50,7 @@ function ResetContent() {
           <CheckCircle2 className="w-16 h-16 text-green-500" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold font-headline">Password Updated</h2>
+          <h2 className="text-3xl font-bold font-headline text-white">Password Updated</h2>
           <p className="text-muted-foreground font-body">Your old password has been deactivated.</p>
         </div>
         <Button 
@@ -71,20 +69,20 @@ function ResetContent() {
         <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2">
           <KeyRound className="w-6 h-6 text-primary" />
         </div>
-        <h1 className="text-3xl font-bold font-headline">New Password</h1>
+        <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Set New Password</h1>
         <p className="text-muted-foreground font-body text-sm px-8">
-          Update password for <span className="text-white font-bold">{email}</span>
+          Update credentials for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
 
       <form onSubmit={handleReset} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="new" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Write New Password</Label>
+            <Label htmlFor="new" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">New Password</Label>
             <Input 
               id="new" 
               type="password" 
-              placeholder="••••••••" 
+              placeholder="Enter new password" 
               value={passwords.new}
               onChange={(e) => setPasswords({...passwords, new: e.target.value})}
               className="h-12 bg-background/50 border-border focus:ring-primary"
@@ -96,7 +94,7 @@ function ResetContent() {
             <Input 
               id="confirm" 
               type="password" 
-              placeholder="••••••••" 
+              placeholder="Confirm new password" 
               value={passwords.confirm}
               onChange={(e) => setPasswords({...passwords, confirm: e.target.value})}
               className="h-12 bg-background/50 border-border focus:ring-primary"
@@ -108,7 +106,7 @@ function ResetContent() {
         <Button 
           type="submit" 
           disabled={loading}
-          className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl"
+          className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
         >
           {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Continue"}
         </Button>
@@ -120,7 +118,10 @@ function ResetContent() {
 export default function ResetPasswordPage() {
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
-      <Suspense fallback={<Loader2 className="animate-spin w-10 h-10 text-primary" />}>
+      <Suspense fallback={<div className="flex flex-col items-center gap-4">
+        <Loader2 className="animate-spin w-10 h-10 text-primary" />
+        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Initializing Reset Terminal</p>
+      </div>}>
         <ResetContent />
       </Suspense>
     </div>
