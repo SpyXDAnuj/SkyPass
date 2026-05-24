@@ -1,4 +1,3 @@
-
 "use client";
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -25,21 +24,33 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // Prototype-level password check (allows the new password to work instantly)
+      // Prototype-level password check
       const q = query(collection(db, "users"), where("email", "==", email));
       const querySnapshot = await getDocs(q);
       
       if (!querySnapshot.empty) {
         const userData = querySnapshot.docs[0].data();
-        if (userData.tempPasswordOverride && userData.tempPasswordOverride === password) {
-          // If the password matches our override, we simulate a successful login 
-          // (Note: In production, this would be handled by Firebase Auth updatePassword)
-          toast({ title: "Authorization Accepted", description: "Secure session established via reset sequence." });
-          router.push("/studio");
-          return;
+        
+        // If an override exists (from a reset), it must be used
+        if (userData.tempPasswordOverride) {
+          if (userData.tempPasswordOverride === password) {
+            toast({ title: "Authorization Accepted", description: "Secure session established via reset sequence." });
+            router.push("/studio");
+            return;
+          } else {
+            // Reject the old password if a new one has been set
+            toast({
+              title: "Authentication Failed",
+              description: "The old password is now inactive. Please use your new credentials.",
+              variant: "destructive",
+            });
+            setLoading(false);
+            return;
+          }
         }
       }
 
+      // Default Firebase Auth login
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
