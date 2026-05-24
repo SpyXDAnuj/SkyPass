@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
@@ -24,14 +25,17 @@ import {
   Waves,
   Loader2,
   AlertCircle,
-  Wifi
+  Wifi,
+  Globe,
+  Crosshair
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { doc } from "firebase/firestore";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Badge } from "@/components/ui/badge";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
 import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
@@ -42,6 +46,7 @@ export default function StudioPage() {
   const [loadingWeather, setLoadingWeather] = useState(true);
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<'dashboard' | 'map'>('dashboard');
 
   const userDocRef = useMemo(() => {
     if (!db || !user) return null;
@@ -70,30 +75,40 @@ export default function StudioPage() {
         setLoadingWeather(true);
         let finalLat = lat;
         let finalLng = lng;
+        let ipInfo = null;
 
-        if (!finalLat || !finalLng) {
-          try {
-            const ipResponse = await fetch('https://ipapi.co/json/');
-            const ipData = await ipResponse.json();
-            if (ipData.latitude && ipData.longitude) {
-              finalLat = ipData.latitude;
-              finalLng = ipData.longitude;
-            }
-          } catch (e) {
-            console.warn("IP Geolocation fallback failed:", e);
+        // Optimized IP Geolocation tracking
+        try {
+          const ipResponse = await fetch('https://ipapi.co/json/');
+          ipInfo = await ipResponse.json();
+          if (!finalLat && ipInfo.latitude) {
+            finalLat = ipInfo.latitude;
+            finalLng = ipInfo.longitude;
           }
+        } catch (e) {
+          console.warn("IP tracking failed:", e);
         }
 
         const report = await getWeatherReport({ 
           lat: finalLat, 
           lng: finalLng, 
-          locationName: finalLat ? "Coordinates Detected" : "Default Uplink" 
+          locationName: ipInfo?.city || (finalLat ? "Coordinates Detected" : "Satellite Link") 
         });
         
         setWeatherData(report);
         setError(null);
+
+        // Save last known location to user profile
+        if (db && user && ipInfo?.city) {
+          updateDoc(doc(db, "users", user.uid), {
+            "location.lastCity": ipInfo.city,
+            "location.lastIp": ipInfo.ip,
+            lastSeen: serverTimestamp()
+          });
+        }
+
       } catch (err) {
-        console.error("Weather fetch failed:", err);
+        console.error("Telemetry failure:", err);
         setError("Failed to synchronize with atmospheric sensors.");
         toast({
           variant: "destructive",
@@ -110,16 +125,13 @@ export default function StudioPage() {
         (position) => {
           fetchWeather(position.coords.latitude, position.coords.longitude);
         },
-        (geoError) => {
-          console.warn("Geolocation denied or failed, attempting IP tracking:", geoError.message);
-          fetchWeather();
-        },
-        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        () => fetchWeather(),
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 }
       );
     } else {
       fetchWeather();
     }
-  }, [user]);
+  }, [user, db]);
 
   const getSeason = () => {
     if (!currentTime) return "Current";
@@ -133,9 +145,9 @@ export default function StudioPage() {
   if (authLoading && !user) return null;
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20">
+    <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism">
+      <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
         <div className="flex items-center gap-4 mb-16">
           <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 ring-1 ring-white/20">
             <Zap className="w-7 h-7 text-white fill-white" />
@@ -147,12 +159,26 @@ export default function StudioPage() {
         </div>
 
         <nav className="flex-1 space-y-3">
-          <Button variant="ghost" className="w-full h-12 justify-start gap-4 bg-primary/10 text-primary border border-primary/20 rounded-2xl">
+          <Button 
+            variant="ghost" 
+            onClick={() => setView('dashboard')}
+            className={cn(
+              "w-full h-12 justify-start gap-4 rounded-2xl transition-all",
+              view === 'dashboard' ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:bg-white/5"
+            )}
+          >
             <LayoutDashboard className="w-5 h-5" />
             <span className="font-headline text-sm font-bold">Command Center</span>
           </Button>
-          <Button variant="ghost" className="w-full h-12 justify-start gap-4 text-muted-foreground hover:bg-white/5 rounded-2xl">
-            <Compass className="w-5 h-5" />
+          <Button 
+            variant="ghost" 
+            onClick={() => setView('map')}
+            className={cn(
+              "w-full h-12 justify-start gap-4 rounded-2xl transition-all",
+              view === 'map' ? "bg-primary/10 text-primary border border-primary/20" : "text-muted-foreground hover:bg-white/5"
+            )}
+          >
+            <Globe className="w-5 h-5" />
             <span className="font-headline text-sm">Global Sat-Map</span>
           </Button>
         </nav>
@@ -172,7 +198,9 @@ export default function StudioPage() {
           <Button 
             variant="ghost" 
             className="w-full h-12 justify-start gap-4 text-red-500 hover:text-red-400 hover:bg-red-500/10 rounded-2xl transition-all"
-            onClick={() => {
+            onClick={async () => {
+              const { getAuth } = await import('firebase/auth');
+              await getAuth().signOut();
               router.push("/login");
             }}
           >
@@ -183,7 +211,7 @@ export default function StudioPage() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto p-6 lg:p-12 space-y-12 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_50%)]">
+      <main className="flex-1 overflow-auto p-6 lg:p-12 space-y-12 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.08),transparent_50%)] relative">
         {loadingWeather ? (
           <div className="h-full flex flex-col items-center justify-center space-y-6">
             <Loader2 className="w-12 h-12 text-primary animate-spin" />
@@ -198,9 +226,46 @@ export default function StudioPage() {
             <p className="font-headline text-xl font-bold">{error}</p>
             <Button onClick={() => window.location.reload()} variant="outline">Retry Calibration</Button>
           </div>
+        ) : view === 'map' ? (
+          <div className="h-full animate-in fade-in zoom-in duration-500">
+            <header className="mb-12">
+               <h1 className="text-5xl font-black font-headline tracking-tighter text-white mb-2">Global Sat-Map</h1>
+               <p className="text-muted-foreground">Real-time satellite tracking of atmospheric anomalies.</p>
+            </header>
+            <div className="relative aspect-video w-full bg-black/40 rounded-[3rem] border border-white/5 overflow-hidden glass-morphism shadow-2xl group">
+               {/* Mock Map Visualization */}
+               <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/map/1920/1080')] bg-cover bg-center opacity-40 grayscale group-hover:grayscale-0 transition-all duration-1000" />
+               <div className="absolute inset-0 bg-primary/10 mix-blend-overlay" />
+               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent,black_80%)]" />
+               
+               {/* Radar Effect */}
+               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-primary/20 rounded-full animate-ping opacity-20" />
+               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] border border-primary/30 rounded-full animate-pulse opacity-10" />
+
+               {/* Marker */}
+               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary flex flex-col items-center gap-2">
+                 <div className="relative">
+                   <div className="absolute -inset-4 bg-primary/20 rounded-full blur-xl animate-pulse" />
+                   <Crosshair className="w-8 h-8 relative z-10" />
+                 </div>
+                 <div className="bg-black/80 px-4 py-2 rounded-xl border border-white/10 glass-morphism text-[10px] font-black uppercase tracking-widest whitespace-nowrap">
+                   Operator Location: {weatherData?.locationName}
+                 </div>
+               </div>
+
+               {/* UI Overlays */}
+               <div className="absolute bottom-10 left-10 space-y-2">
+                 <Badge variant="outline" className="bg-black/60 border-primary/40 text-primary uppercase text-[8px] tracking-[0.2em] px-4 py-1">Sat-Link Active</Badge>
+                 <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-mono">
+                   <span>LAT: {weatherData?.current.pressure.toString().slice(0, 2)}.N</span>
+                   <span>LNG: {weatherData?.current.humidity.toString().slice(0, 2)}.E</span>
+                 </div>
+               </div>
+            </div>
+          </div>
         ) : (
-          <>
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge variant="outline" className="px-3 py-1 border-primary/30 text-primary bg-primary/5 rounded-full flex items-center gap-2">
@@ -236,9 +301,7 @@ export default function StudioPage() {
               </div>
             </header>
 
-            {/* Primary Data Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Main Weather Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
               <Card className="lg:col-span-2 glass-morphism border-white/5 bg-gradient-to-br from-primary/20 via-black/40 to-black/60 rounded-[3rem] overflow-hidden group shadow-2xl relative">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[100px] -mr-32 -mt-32 rounded-full" />
                 <CardHeader className="p-10 pb-0 flex flex-row items-center justify-between">
@@ -279,7 +342,6 @@ export default function StudioPage() {
                 </CardContent>
               </Card>
 
-              {/* Secondary Stats Column */}
               <div className="space-y-8">
                 <StatCard icon={Wind} label="Wind Velocity" value={`${weatherData?.current.windSpeed} kt`} trend="LIVE" subValue="Atmospheric Drift" />
                 <StatCard icon={Droplets} label="Humidity Index" value={`${weatherData?.current.humidity}%`} trend="STABLE" subValue="Dew Point Active" />
@@ -287,7 +349,6 @@ export default function StudioPage() {
               </div>
             </div>
 
-            {/* 7-Day Live Forecast */}
             <section className="space-y-8">
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center gap-4">
@@ -319,32 +380,7 @@ export default function StudioPage() {
                 ))}
               </div>
             </section>
-
-            {/* Bottom Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12">
-              <div className="p-8 rounded-[2.5rem] border border-white/5 bg-black/20 flex items-center gap-6 hover:bg-black/30 transition-all">
-                <div className="p-4 bg-orange-500/10 rounded-2xl"><Sun className="w-8 h-8 text-orange-500" /></div>
-                <div>
-                  <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground mb-1">UV Radiation</p>
-                  <p className="text-2xl font-black font-headline">{weatherData?.current.uvIndex} - Moderate</p>
-                </div>
-              </div>
-              <div className="p-8 rounded-[2.5rem] border border-white/5 bg-black/20 flex items-center gap-6 hover:bg-black/30 transition-all">
-                <div className="p-4 bg-blue-500/10 rounded-2xl"><Waves className="w-8 h-8 text-blue-500" /></div>
-                <div>
-                  <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground mb-1">Air Quality</p>
-                  <p className="text-2xl font-black font-headline">{weatherData?.current.airQuality} - Excellent</p>
-                </div>
-              </div>
-              <div className="p-8 rounded-[2.5rem] border border-white/5 bg-black/20 flex items-center gap-6 hover:bg-black/30 transition-all">
-                <div className="p-4 bg-purple-500/10 rounded-2xl"><Eye className="w-8 h-8 text-purple-500" /></div>
-                <div>
-                  <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground mb-1">Cloud Density</p>
-                  <p className="text-2xl font-black font-headline">{weatherData?.current.cloudDensity}% - Sparse</p>
-                </div>
-              </div>
-            </div>
-          </>
+          </div>
         )}
       </main>
     </div>

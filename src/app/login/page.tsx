@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
-import { useAuth, useFirestore } from "@/firebase";
+import { useAuth, useFirestore, useUser } from "@/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
@@ -21,6 +21,14 @@ export default function LoginPage() {
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
+  const { user, loading: authLoading } = useUser();
+
+  // Persistent login: auto-redirect if already authorized
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.push("/studio");
+    }
+  }, [user, authLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,7 +61,6 @@ export default function LoginPage() {
           setLoading(false);
           return;
         }
-        // If it matches override, we don't need signInWithEmailAndPassword for the prototype
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
@@ -72,8 +79,6 @@ export default function LoginPage() {
         status: "active",
         createdAt: serverTimestamp()
       });
-
-      // DO NOT signOut here to maintain the session for the redirect to studio later
       
       toast({
         title: "Authorization Pending",
@@ -91,6 +96,8 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (authLoading) return null;
 
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
