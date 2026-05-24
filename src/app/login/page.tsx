@@ -4,11 +4,11 @@
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, Loader2 } from "lucide-react";
+import { Mail, Lock, Loader2, HelpCircle } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
-import { useAuth, useFirestore, useUser } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
@@ -21,14 +21,6 @@ export default function LoginPage() {
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
-  const { user, loading: authLoading } = useUser();
-
-  // Persistent login: auto-redirect if already authorized
-  useEffect(() => {
-    if (!authLoading && user) {
-      router.push("/studio");
-    }
-  }, [user, authLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,8 +88,6 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
-
-  if (authLoading) return null;
 
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
@@ -173,10 +163,21 @@ export default function LoginPage() {
           <GoogleSignInButton />
         </form>
 
-        <p className="text-center text-sm text-muted-foreground font-body">
-          Need an account?{" "}
-          <Link href="/register" className="text-primary hover:text-primary/80 font-bold transition-colors">Register</Link>
-        </p>
+        <div className="text-center space-y-4">
+          <p className="text-sm text-muted-foreground font-body">
+            Need an account?{" "}
+            <Link href="/register" className="text-primary hover:text-primary/80 font-bold transition-colors">Register</Link>
+          </p>
+          <div className="pt-2">
+            <Link 
+              href="/support" 
+              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground hover:text-primary transition-colors group"
+            >
+              <HelpCircle className="w-3 h-3 group-hover:scale-110 transition-transform" />
+              Need Help ? Support
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
