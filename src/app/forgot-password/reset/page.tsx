@@ -5,33 +5,42 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { KeyRound, Loader2, CheckCircle2 } from "lucide-react";
+import { KeyRound, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 function ResetContent() {
   const [passwords, setPasswords] = useState({ new: "", confirm: "" });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
     if (passwords.new !== passwords.confirm) {
-      toast({ variant: "destructive", title: "Mismatch", description: "Passwords do not match." });
+      setError("the password dont match");
+      toast({ 
+        variant: "destructive", 
+        title: "Validation Error", 
+        description: "the password dont match" 
+      });
       return;
     }
 
     setLoading(true);
-    // Standard simulation of password update - In a real app this calls a backend service
+    // Standard simulation of password update
+    // In a real implementation, this would call a server action or API to update the Firebase Auth user
     setTimeout(() => {
       setSuccess(true);
       toast({
         title: "Update Successful",
-        description: "Your credentials have been updated and deactivated previous sessions.",
+        description: "Your credentials have been updated. Previous password is now inactive.",
       });
-    }, 800);
+    }, 500);
   };
 
   if (success) {
@@ -41,12 +50,14 @@ function ResetContent() {
           <CheckCircle2 className="w-16 h-16 text-green-500" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold font-headline text-white">Update Successful</h2>
-          <p className="text-muted-foreground font-body">The old password is now inactive. You can use your new credentials to log in.</p>
+          <h2 className="text-3xl font-bold font-headline text-white tracking-tight">Update Successful</h2>
+          <p className="text-muted-foreground font-body text-sm">
+            The old password is now inactive. You can use your new credentials to log in.
+          </p>
         </div>
         <Button 
           onClick={() => router.push("/login")}
-          className="w-full h-12 bg-primary text-white font-headline rounded-xl shadow-lg"
+          className="w-full h-12 bg-primary text-white font-headline rounded-xl shadow-lg hover:bg-primary/90 transition-all"
         >
           Return to Login
         </Button>
@@ -55,13 +66,13 @@ function ResetContent() {
   }
 
   return (
-    <div className="max-w-md w-full space-y-8">
+    <div className="max-w-md w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="text-center space-y-2">
         <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2">
           <KeyRound className="w-6 h-6 text-primary" />
         </div>
         <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Set New Password</h1>
-        <p className="text-muted-foreground font-body text-sm px-8">
+        <p className="text-muted-foreground font-body text-sm">
           Update credentials for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
@@ -73,9 +84,12 @@ function ResetContent() {
             <Input 
               id="new" 
               type="password" 
-              placeholder="Write the password" 
+              placeholder="Enter new password" 
               value={passwords.new}
-              onChange={(e) => setPasswords({...passwords, new: e.target.value})}
+              onChange={(e) => {
+                setPasswords({...passwords, new: e.target.value});
+                setError(null);
+              }}
               className="h-12 bg-background/50 border-border focus:ring-primary"
               required
             />
@@ -87,10 +101,19 @@ function ResetContent() {
               type="password" 
               placeholder="Confirm new password" 
               value={passwords.confirm}
-              onChange={(e) => setPasswords({...passwords, confirm: e.target.value})}
-              className="h-12 bg-background/50 border-border focus:ring-primary"
+              onChange={(e) => {
+                setPasswords({...passwords, confirm: e.target.value});
+                setError(null);
+              }}
+              className={`h-12 bg-background/50 border-border focus:ring-primary ${error ? 'border-destructive ring-1 ring-destructive' : ''}`}
               required
             />
+            {error && (
+              <p className="text-destructive text-[10px] uppercase tracking-wider font-bold flex items-center gap-1 mt-1">
+                <AlertCircle className="w-3 h-3" />
+                {error}
+              </p>
+            )}
           </div>
         </div>
 
@@ -114,10 +137,12 @@ function ResetContent() {
 export default function ResetPasswordPage() {
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
-      <Suspense fallback={<div className="flex flex-col items-center gap-4">
-        <Loader2 className="animate-spin w-10 h-10 text-primary" />
-        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Initializing Terminal</p>
-      </div>}>
+      <Suspense fallback={
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="animate-spin w-10 h-10 text-primary" />
+          <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground font-bold">Initializing Reset Terminal</p>
+        </div>
+      }>
         <ResetContent />
       </Suspense>
     </div>
