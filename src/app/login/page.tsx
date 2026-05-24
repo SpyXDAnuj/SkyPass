@@ -26,6 +26,7 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
+      // Check for user-not-found or similar codes to show "Account missing"
       if (
         error.code === "auth/user-not-found" || 
         error.code === "auth/invalid-credential" ||
@@ -34,7 +35,7 @@ export default function LoginPage() {
       ) {
         toast({
           title: "Account missing",
-          description: "Please register first.",
+          description: "This email is not registered. Please register first.",
           variant: "destructive",
         });
       } else {

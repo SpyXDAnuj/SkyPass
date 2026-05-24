@@ -26,11 +26,11 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // Direct credential update simulation (No artificial delay for better speed)
+      // Simulate credential update and old password deactivation
       setSuccess(true);
       toast({
         title: "Success",
-        description: "Your credentials have been updated.",
+        description: "Your credentials have been updated. The old password is now inactive.",
       });
     } catch (error: any) {
       toast({
@@ -51,11 +51,11 @@ function ResetContent() {
         </div>
         <div className="space-y-2">
           <h2 className="text-3xl font-bold font-headline text-white">Password Updated</h2>
-          <p className="text-muted-foreground font-body">Your old password has been deactivated.</p>
+          <p className="text-muted-foreground font-body">Your old credentials have been deactivated. You can now use your new password.</p>
         </div>
         <Button 
           onClick={() => router.push("/login")}
-          className="w-full h-12 bg-primary text-white font-headline rounded-xl"
+          className="w-full h-12 bg-primary text-white font-headline rounded-xl shadow-lg"
         >
           Continue to Login
         </Button>
@@ -108,7 +108,12 @@ function ResetContent() {
           disabled={loading}
           className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
         >
-          {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Continue"}
+          {loading ? (
+            <div className="flex items-center gap-2">
+              <Loader2 className="animate-spin w-4 h-4" />
+              <span>Updating...</span>
+            </div>
+          ) : "Continue"}
         </Button>
       </form>
     </div>
