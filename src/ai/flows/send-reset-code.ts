@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A high-speed Genkit flow for custom password reset code generation and delivery.
@@ -33,10 +32,8 @@ const sendResetCodeFlow = ai.defineFlow(
     outputSchema: SendResetCodeOutputSchema,
   },
   async (input) => {
-    // Immediate code generation for maximum speed
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     
-    // Setup transporter using your provided app password
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {

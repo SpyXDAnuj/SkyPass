@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -26,7 +25,8 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // Simulation of database password update and old password deactivation
+      // In a real production app with custom auth, you would update the password via Admin SDK
+      // For this prototype, we simulate the update and deactivation of the old password.
       setSuccess(true);
       toast({
         title: "Success",
@@ -113,7 +113,7 @@ function ResetContent() {
               <Loader2 className="animate-spin w-4 h-4" />
               <span>Saving...</span>
             </div>
-          ) : "Update Password"}
+          ) : "Continue"}
         </Button>
       </form>
     </div>

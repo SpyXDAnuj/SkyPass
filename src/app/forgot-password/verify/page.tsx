@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -9,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit, orderBy } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -33,8 +32,7 @@ function VerifyContent() {
         collection(db, "passwordResets"),
         where("email", "==", email),
         where("status", "==", "active"),
-        orderBy("createdAt", "desc"),
-        limit(1)
+        limit(10) // Get recent ones to avoid complex index requirements for simple prototypes
       );
 
       const querySnapshot = await getDocs(q);
@@ -45,10 +43,10 @@ function VerifyContent() {
         return;
       }
 
-      const resetDoc = querySnapshot.docs[0];
-      const data = resetDoc.data();
+      // Find the specific matching code in the recent active resets
+      const resetDoc = querySnapshot.docs.find(doc => doc.data().code === code);
 
-      if (data.code !== code) {
+      if (!resetDoc) {
         toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence does not match." });
         setLoading(false);
         return;
