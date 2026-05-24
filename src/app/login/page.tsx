@@ -26,9 +26,20 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
+      // Specifically handle the "account missing" case
+      let errorMessage = "Invalid credentials. Please try again.";
+      
+      if (
+        error.code === "auth/user-not-found" || 
+        error.code === "auth/invalid-credential" || 
+        error.message?.toLowerCase().includes("user-not-found")
+      ) {
+        errorMessage = "Account missing. Please register first.";
+      }
+
       toast({
         title: "Authentication Failed",
-        description: error.message || "Invalid credentials. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -64,7 +75,7 @@ export default function LoginPage() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold font-headline">Welcome Back</h1>
+          <h1 className="text-3xl font-bold font-headline">Log in</h1>
           <p className="text-muted-foreground font-body text-sm">Access your atmospheric dashboard</p>
         </div>
 
