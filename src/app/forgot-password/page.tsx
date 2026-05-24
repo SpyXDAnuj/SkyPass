@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -23,10 +22,10 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. AI Generates code and simulates sending from hakainshgames@gmail.com
+      // 1. AI Generates code and dispatches via gmail
       const result = await sendResetCode({ email });
       
-      // 2. Store for verification (Standard website behavior: async dispatch)
+      // 2. Store for verification
       addDoc(collection(db, "passwordResets"), {
         email: email,
         code: result.code,
@@ -36,7 +35,7 @@ export default function ForgotPasswordPage() {
 
       toast({
         title: "Code Dispatched",
-        description: `Check your inbox. A 5-digit code has been sent via hakainshgames@gmail.com`,
+        description: `Check your inbox. A 5-digit code has been sent.`,
       });
 
       router.push(`/forgot-password/verify?email=${encodeURIComponent(email)}`);
@@ -97,10 +96,6 @@ export default function ForgotPasswordPage() {
               </div>
             ) : "Send Reset Code"}
           </Button>
-          
-          <p className="text-[10px] text-center text-muted-foreground uppercase tracking-widest">
-            Dispatching via <span className="text-primary font-bold">hakainshgames@gmail.com</span>
-          </p>
         </form>
       </div>
     </div>

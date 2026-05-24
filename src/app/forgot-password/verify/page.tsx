@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -9,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -28,38 +27,36 @@ function VerifyContent() {
 
     setLoading(true);
     try {
+      // Direct query for faster performance
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
-        where("status", "==", "active")
+        where("code", "==", code),
+        where("status", "==", "active"),
+        limit(1)
       );
 
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
-        throw new Error("No active reset session found.");
+        toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence is invalid or expired." });
+        setLoading(false);
+        return;
       }
 
-      const activeResets = querySnapshot.docs.map(d => ({ ...d.data(), id: d.id }));
-      const matchingReset = activeResets.find((r: any) => r.code === code);
+      const resetDoc = querySnapshot.docs[0];
+      await updateDoc(doc(db, "passwordResets", resetDoc.id), {
+        status: "used"
+      });
 
-      if (matchingReset) {
-        await updateDoc(doc(db, "passwordResets", matchingReset.id), {
-          status: "used"
-        });
-
-        toast({ title: "Verified", description: "Code accepted. You may now reset your password." });
-        router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}`);
-      } else {
-        toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence did not match." });
-      }
+      toast({ title: "Verified", description: "Code accepted. You may now reset your password." });
+      router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Verification Error",
         description: error.message || "Could not verify code.",
       });
-    } finally {
       setLoading(false);
     }
   };
@@ -88,6 +85,7 @@ function VerifyContent() {
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 5))}
               className="h-14 bg-background/50 border-border focus:ring-accent text-center text-3xl font-black tracking-[0.5em]"
               required
+              disabled={loading}
             />
           </div>
         </div>
