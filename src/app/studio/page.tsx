@@ -251,7 +251,7 @@ export default function StudioPage() {
                       {weatherData?.current.temp.toFixed(1)}°C
                     </h3>
                   </div>
-                  <div className="text-[120px] drop-shadow-[0_0_50px_rgba(59,130,246,0.3)] animate-bounce duration-[4s]">
+                  <div className="text-[120px] drop-shadow-[0_0_50px_rgba(59,130,246,0.3)] animate-bounce duration-[4000ms]">
                     {weatherData?.forecast[0].emoji}
                   </div>
                 </CardHeader>
