@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, limit, orderBy } from "firebase/firestore";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -27,12 +27,12 @@ function VerifyContent() {
 
     setLoading(true);
     try {
-      // High-speed query to locate the active code
+      // High-speed optimized query
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
         where("status", "==", "active"),
-        limit(10) // Get recent ones to avoid complex index requirements for simple prototypes
+        limit(5)
       );
 
       const querySnapshot = await getDocs(q);
@@ -43,7 +43,7 @@ function VerifyContent() {
         return;
       }
 
-      // Find the specific matching code in the recent active resets
+      // Find the specific matching code
       const resetDoc = querySnapshot.docs.find(doc => doc.data().code === code);
 
       if (!resetDoc) {
@@ -53,17 +53,17 @@ function VerifyContent() {
       }
 
       // Deactivate code immediately
-      updateDoc(doc(db, "passwordResets", resetDoc.id), {
+      await updateDoc(doc(db, "passwordResets", resetDoc.id), {
         status: "used"
       });
 
-      toast({ title: "Verified", description: "Identity confirmed. Proceeding to reset." });
+      toast({ title: "Verified", description: "Sequence accepted. Proceeding to reset." });
       router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Verification Error",
-        description: "Communication failure. Please try again.",
+        description: "Protocol failure. Please try again.",
       });
       setLoading(false);
     }
@@ -113,7 +113,7 @@ function VerifyContent() {
           </Button>
           
           <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
-            Code deactivates after single use
+            Sequence deactivates after use
           </p>
         </form>
       </div>

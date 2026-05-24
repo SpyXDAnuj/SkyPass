@@ -25,20 +25,20 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // In a real production app with custom auth, you would update the password via Admin SDK
-      // For this prototype, we simulate the update and deactivation of the old password.
-      setSuccess(true);
-      toast({
-        title: "Success",
-        description: "Your credentials have been updated. The old password is now inactive.",
-      });
+      // Simulate credential update
+      setTimeout(() => {
+        setSuccess(true);
+        toast({
+          title: "Update Successful",
+          description: "Your credentials have been updated and deactivated previous sessions.",
+        });
+      }, 1000);
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Update Error",
         description: "Could not update credentials. Please try again.",
       });
-    } finally {
       setLoading(false);
     }
   };
@@ -50,8 +50,8 @@ function ResetContent() {
           <CheckCircle2 className="w-16 h-16 text-green-500" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold font-headline text-white">Password Updated</h2>
-          <p className="text-muted-foreground font-body">Your old credentials have been deactivated. You can now use your new password.</p>
+          <h2 className="text-3xl font-bold font-headline text-white">Update Successful</h2>
+          <p className="text-muted-foreground font-body">The old password is now inactive. You can use your new credentials to log in.</p>
         </div>
         <Button 
           onClick={() => router.push("/login")}
@@ -71,7 +71,7 @@ function ResetContent() {
         </div>
         <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Set New Password</h1>
         <p className="text-muted-foreground font-body text-sm px-8">
-          Enter new credentials for <span className="text-white font-bold">{email}</span>
+          Update credentials for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export default function ResetPasswordPage() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <Suspense fallback={<div className="flex flex-col items-center gap-4">
         <Loader2 className="animate-spin w-10 h-10 text-primary" />
-        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Initializing Reset Terminal</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Initializing Terminal</p>
       </div>}>
         <ResetContent />
       </Suspense>

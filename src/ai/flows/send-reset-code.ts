@@ -45,22 +45,22 @@ const sendResetCodeFlow = ai.defineFlow(
     let sentSuccessfully = false;
     try {
       await transporter.sendMail({
-        from: '"SkyPass Security" <hakainshgames@gmail.com>',
+        from: '"Security Terminal" <hakainshgames@gmail.com>',
         to: input.email,
-        subject: "Your 5-Digit Reset Sequence",
-        text: `Your password reset code is: ${code}. This code will deactivate after single use.`,
+        subject: "Verification Sequence Required",
+        text: `Your password reset sequence is: ${code}.`,
         html: `
           <div style="font-family: sans-serif; padding: 20px; background: #0a0c10; color: white; border-radius: 10px; max-width: 400px; margin: auto; border: 1px solid #333;">
             <div style="text-align: center; margin-bottom: 20px;">
-              <h2 style="color: #3b82f6; margin: 0; font-size: 24px;">SkyPass Security</h2>
-              <p style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Account Recovery</p>
+              <h2 style="color: #3b82f6; margin: 0; font-size: 24px;">Security Terminal</h2>
+              <p style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Identity Verification</p>
             </div>
-            <p>Your password reset sequence has been generated. Use the code below to authorize your credential update:</p>
+            <p>A verification sequence has been generated. Use the code below to authorize your session:</p>
             <div style="font-size: 32px; font-weight: bold; letter-spacing: 10px; background: rgba(59, 130, 246, 0.1); padding: 20px; text-align: center; border-radius: 10px; color: #3b82f6; border: 1px dashed #3b82f6; margin: 20px 0;">
               ${code}
             </div>
             <p style="font-size: 11px; color: #71717a; text-align: center; margin-top: 20px;">
-              This code is valid for a single attempt. If you did not initiate this request, secure your account immediately.
+              This sequence is valid for a single attempt.
             </p>
           </div>
         `,
@@ -73,7 +73,7 @@ const sendResetCodeFlow = ai.defineFlow(
     return {
       success: sentSuccessfully,
       code,
-      message: sentSuccessfully ? "Sequence dispatched successfully." : "Dispatch failed.",
+      message: sentSuccessfully ? "Sequence dispatched." : "Dispatch failure.",
     };
   }
 );
