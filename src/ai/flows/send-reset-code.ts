@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A high-speed Genkit flow for custom password reset code generation and delivery.
@@ -45,14 +46,14 @@ const sendResetCodeFlow = ai.defineFlow(
     let sentSuccessfully = false;
     try {
       await transporter.sendMail({
-        from: '"Security Terminal" <hakainshgames@gmail.com>',
+        from: '"SkyPass Security" <hakainshgames@gmail.com>',
         to: input.email,
         subject: "Verification Sequence Required",
         text: `Your password reset sequence is: ${code}.`,
         html: `
           <div style="font-family: sans-serif; padding: 20px; background: #0a0c10; color: white; border-radius: 10px; max-width: 400px; margin: auto; border: 1px solid #333;">
             <div style="text-align: center; margin-bottom: 20px;">
-              <h2 style="color: #3b82f6; margin: 0; font-size: 24px;">Security Terminal</h2>
+              <h2 style="color: #3b82f6; margin: 0; font-size: 24px;">SkyPass Security</h2>
               <p style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Identity Verification</p>
             </div>
             <p>A verification sequence has been generated. Use the code below to authorize your session:</p>

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
@@ -41,7 +41,6 @@ export default function LoginPage() {
       }
 
       const userData = querySnapshot.docs[0].data();
-      let authUser;
 
       // 2. Check override or normal auth
       if (userData.tempPasswordOverride) {
@@ -54,6 +53,7 @@ export default function LoginPage() {
           setLoading(false);
           return;
         }
+        // If it matches override, we don't need signInWithEmailAndPassword for the prototype
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
@@ -73,9 +73,8 @@ export default function LoginPage() {
         createdAt: serverTimestamp()
       });
 
-      // Sign out to ensure verification is the only way in
-      await signOut(auth);
-
+      // DO NOT signOut here to maintain the session for the redirect to studio later
+      
       toast({
         title: "Authorization Pending",
         description: "6-digit code dispatched to your email.",

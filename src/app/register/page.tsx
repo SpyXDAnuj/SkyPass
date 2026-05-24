@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
-import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
 
@@ -58,9 +58,8 @@ export default function RegisterPage() {
         createdAt: serverTimestamp()
       });
 
-      // Sign out to force manual verification/login flow
-      await signOut(auth);
-
+      // DO NOT signOut here to maintain the session
+      
       toast({
         title: "Registration Success",
         description: "6-digit code sent. Please verify your identity.",

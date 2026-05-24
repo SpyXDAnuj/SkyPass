@@ -57,10 +57,9 @@ function VerifyAccountContent() {
         status: "used"
       });
 
-      toast({ title: "Identity Confirmed", description: "Welcome back, Operator." });
+      toast({ title: "Identity Confirmed", description: "Welcome to SkyPass terminal." });
       
-      // Since it's a prototype, we've verified the identity, now we can bypass to dashboard
-      // In production, you'd complete the Firebase Auth session here
+      // Verification successful, proceed directly to studio
       router.push("/studio");
     } catch (error: any) {
       toast({
