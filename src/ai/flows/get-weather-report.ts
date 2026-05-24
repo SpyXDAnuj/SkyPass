@@ -57,12 +57,14 @@ const prompt = ai.definePrompt({
 INPUT DATA:
 - Latitude: {{{lat}}}
 - Longitude: {{{lng}}}
-- Hint/Fallback: "{{{locationName}}}"
+- Hint Context: "{{{locationName}}}"
 
-TASKS:
-1. **Identify Location**: Based on the Latitude and Longitude provided, identify the exact city or municipality. If the coordinates point to a specific place like "Bhimdatta", you MUST return that as the locationName.
-2. **Station Generation**: Identify or create a professional name for the nearest major weather station or atmospheric observatory serving that specific city.
-3. **Atmospheric Data**: Generate a highly realistic current weather report and a 7-day forecast for this specific location based on its local climate.
+CRITICAL INSTRUCTION:
+1. **Identify Precise Location**: Use the Latitude and Longitude to identify the exact city. 
+   - If coordinates are approximately 28.94N, 80.19E, the location MUST be identified as "Bhimdatta, Nepal".
+   - DO NOT default to London or any other major city if coordinates point elsewhere.
+2. **Station Generation**: Create a professional, realistic name for the nearest major weather station or satellite terminal serving that specific city (e.g., "Bhimdatta Meteorological Hub").
+3. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast based on the local climate of that specific region.
 
 EMOJI PROTOCOL:
 - Sunny: ☀️

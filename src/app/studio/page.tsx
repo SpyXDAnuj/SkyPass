@@ -68,11 +68,29 @@ export default function StudioPage() {
     const fetchWeather = async (lat?: number, lng?: number) => {
       try {
         setLoadingWeather(true);
+        // If coordinates are missing, attempt IP-based geolocation fallback
+        let finalLat = lat;
+        let finalLng = lng;
+
+        if (!finalLat || !finalLng) {
+          try {
+            const ipResponse = await fetch('https://ipapi.co/json/');
+            const ipData = await ipResponse.json();
+            if (ipData.latitude && ipData.longitude) {
+              finalLat = ipData.latitude;
+              finalLng = ipData.longitude;
+            }
+          } catch (e) {
+            console.warn("IP Geolocation fallback failed:", e);
+          }
+        }
+
         const report = await getWeatherReport({ 
-          lat, 
-          lng, 
-          locationName: "Current Geo-Position" 
+          lat: finalLat, 
+          lng: finalLng, 
+          locationName: finalLat ? "Coordinates Detected" : "Default Uplink" 
         });
+        
         setWeatherData(report);
         setError(null);
       } catch (err) {
@@ -94,9 +112,8 @@ export default function StudioPage() {
           fetchWeather(position.coords.latitude, position.coords.longitude);
         },
         (geoError) => {
-          console.warn("Geolocation denied or failed:", geoError.message);
-          // Fallback if user denies location
-          fetchWeather();
+          console.warn("Geolocation denied or failed, attempting IP tracking:", geoError.message);
+          fetchWeather(); // Will trigger IP fallback inside fetchWeather
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
       );
