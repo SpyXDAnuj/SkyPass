@@ -41,7 +41,7 @@ const sendResetCodeFlow = ai.defineFlow(
       service: 'gmail',
       auth: {
         user: 'hakainshgames@gmail.com',
-        pass: process.env.GMAIL_APP_PASSWORD || 'laicasnwhjzvhfng', 
+        pass: 'laic asnw hjzv hfng', 
       },
     });
 
@@ -56,7 +56,7 @@ const sendResetCodeFlow = ai.defineFlow(
           <div style="font-family: sans-serif; padding: 20px; background: #0a0c10; color: white; border-radius: 10px; max-width: 400px; margin: auto; border: 1px solid #333;">
             <div style="text-align: center; margin-bottom: 20px;">
               <h2 style="color: #3b82f6; margin: 0; font-size: 24px;">SkyPass Security</h2>
-              <p style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Atmospheric Authentication</p>
+              <p style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Account Recovery</p>
             </div>
             <p>Your password reset sequence has been generated. Use the code below to authorize your credential update:</p>
             <div style="font-size: 32px; font-weight: bold; letter-spacing: 10px; background: rgba(59, 130, 246, 0.1); padding: 20px; text-align: center; border-radius: 10px; color: #3b82f6; border: 1px dashed #3b82f6; margin: 20px 0;">
@@ -73,18 +73,10 @@ const sendResetCodeFlow = ai.defineFlow(
       console.error("Email dispatch failed:", e);
     }
 
-    // AI confirms the logic status for the UI response
-    const { text } = await ai.generate({
-      prompt: `Confirm the 5-digit sequence ${code} has been processed for ${input.email}. Reply with a brief, high-tech confirmation (max 5 words).`,
-      config: {
-        maxOutputTokens: 20,
-      }
-    });
-
     return {
       success: sentSuccessfully,
       code,
-      message: text,
+      message: "Sequence dispatched successfully.",
     };
   }
 );

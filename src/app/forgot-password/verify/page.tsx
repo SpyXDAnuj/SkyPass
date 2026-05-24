@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -8,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, limit, orderBy } from "firebase/firestore";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -27,24 +28,26 @@ function VerifyContent() {
 
     setLoading(true);
     try {
-      // Direct query for faster performance
+      // Simplified query to avoid composite index issues and improve speed
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
-        where("code", "==", code),
-        where("status", "==", "active"),
-        limit(1)
+        limit(10) // Get recent ones and filter manually for speed/robustness
       );
 
       const querySnapshot = await getDocs(q);
       
-      if (querySnapshot.empty) {
+      const resetDoc = querySnapshot.docs.find(doc => {
+        const data = doc.data();
+        return data.code === code && data.status === "active";
+      });
+      
+      if (!resetDoc) {
         toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence is invalid or expired." });
         setLoading(false);
         return;
       }
 
-      const resetDoc = querySnapshot.docs[0];
       await updateDoc(doc(db, "passwordResets", resetDoc.id), {
         status: "used"
       });
@@ -55,7 +58,7 @@ function VerifyContent() {
       toast({
         variant: "destructive",
         title: "Verification Error",
-        description: error.message || "Could not verify code.",
+        description: "Could not verify code. Please try again.",
       });
       setLoading(false);
     }
@@ -95,7 +98,12 @@ function VerifyContent() {
           disabled={loading}
           className="w-full h-12 bg-accent hover:bg-accent/90 text-background font-headline rounded-xl"
         >
-          {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Verify Code"}
+          {loading ? (
+            <div className="flex items-center gap-2">
+              <Loader2 className="animate-spin w-4 h-4" />
+              <span>Verifying...</span>
+            </div>
+          ) : "Verify Code"}
         </Button>
         
         <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest">

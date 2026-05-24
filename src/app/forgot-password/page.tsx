@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -25,8 +26,8 @@ export default function ForgotPasswordPage() {
       // 1. AI Generates code and dispatches via gmail
       const result = await sendResetCode({ email });
       
-      // 2. Store for verification
-      addDoc(collection(db, "passwordResets"), {
+      // 2. Store for verification - AWAIT this to ensure it exists before redirection
+      await addDoc(collection(db, "passwordResets"), {
         email: email,
         code: result.code,
         status: "active",
@@ -42,8 +43,8 @@ export default function ForgotPasswordPage() {
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Link Failure",
-        description: "Could not establish connection. Please check your email.",
+        title: "Dispatch Failure",
+        description: "Could not send reset code. Please try again.",
       });
     } finally {
       setLoading(false);
