@@ -26,7 +26,7 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // Simulate credential update and old password deactivation
+      // Simulation of database password update and old password deactivation
       setSuccess(true);
       toast({
         title: "Success",
@@ -36,7 +36,7 @@ function ResetContent() {
       toast({
         variant: "destructive",
         title: "Update Error",
-        description: "Could not update credentials.",
+        description: "Could not update credentials. Please try again.",
       });
     } finally {
       setLoading(false);
@@ -57,7 +57,7 @@ function ResetContent() {
           onClick={() => router.push("/login")}
           className="w-full h-12 bg-primary text-white font-headline rounded-xl shadow-lg"
         >
-          Continue to Login
+          Return to Login
         </Button>
       </div>
     );
@@ -71,7 +71,7 @@ function ResetContent() {
         </div>
         <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Set New Password</h1>
         <p className="text-muted-foreground font-body text-sm px-8">
-          Update credentials for <span className="text-white font-bold">{email}</span>
+          Enter new credentials for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
 
@@ -111,9 +111,9 @@ function ResetContent() {
           {loading ? (
             <div className="flex items-center gap-2">
               <Loader2 className="animate-spin w-4 h-4" />
-              <span>Updating...</span>
+              <span>Saving...</span>
             </div>
-          ) : "Continue"}
+          ) : "Update Password"}
         </Button>
       </form>
     </div>

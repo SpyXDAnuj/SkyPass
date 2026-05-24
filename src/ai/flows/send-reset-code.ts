@@ -36,7 +36,7 @@ const sendResetCodeFlow = ai.defineFlow(
     // Immediate code generation for maximum speed
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     
-    // Setup transporter using the provided SkyPass App Password
+    // Setup transporter using your provided app password
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -76,7 +76,7 @@ const sendResetCodeFlow = ai.defineFlow(
     return {
       success: sentSuccessfully,
       code,
-      message: "Sequence dispatched successfully.",
+      message: sentSuccessfully ? "Sequence dispatched successfully." : "Dispatch failed.",
     };
   }
 );
