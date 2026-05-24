@@ -27,7 +27,10 @@ import {
   AlertCircle,
   Wifi,
   Globe,
-  Crosshair
+  Crosshair,
+  Menu,
+  Settings,
+  X
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,6 +39,29 @@ import { Badge } from "@/components/ui/badge";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
@@ -47,6 +73,10 @@ export default function StudioPage() {
   const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<'dashboard' | 'map'>('dashboard');
+  
+  // Menu Pop-up States
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
 
   const userDocRef = useMemo(() => {
     if (!db || !user) return null;
@@ -140,10 +170,44 @@ export default function StudioPage() {
     return "Winter";
   };
 
+  const handleLogout = async () => {
+    const { getAuth } = await import('firebase/auth');
+    await getAuth().signOut();
+    router.push("/login");
+  };
+
   if (authLoading && !user) return null;
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden">
+    <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden relative">
+      
+      {/* Top Left Menu Button */}
+      <div className="absolute top-6 left-6 z-50 xl:hidden">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="w-12 h-12 bg-black/40 border border-white/10 rounded-2xl glass-morphism hover:bg-primary/20 hover:border-primary/40 transition-all group">
+              <Menu className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56 glass-morphism border-white/10 rounded-2xl p-2 mt-2">
+            <DropdownMenuItem 
+              onClick={() => setIsSettingsOpen(true)}
+              className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 cursor-pointer focus:bg-white/5 focus:text-primary transition-all"
+            >
+              <Settings className="w-4 h-4" />
+              <span className="font-headline font-bold text-sm">Setting</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => setIsLogoutConfirmOpen(true)}
+              className="flex items-center gap-3 p-3 rounded-xl hover:bg-red-500/10 text-red-500 cursor-pointer focus:bg-red-500/10 transition-all"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="font-headline font-bold text-sm">Log out</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
       <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
         <div className="flex items-center gap-4 mb-16">
           <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 ring-1 ring-white/20">
@@ -178,6 +242,16 @@ export default function StudioPage() {
             <Globe className="w-5 h-5" />
             <span className="font-headline text-sm">Global Sat-Map</span>
           </Button>
+          <div className="pt-4 border-t border-white/5">
+             <Button 
+              variant="ghost" 
+              onClick={() => setIsSettingsOpen(true)}
+              className="w-full h-12 justify-start gap-4 text-muted-foreground hover:bg-white/5 rounded-2xl transition-all"
+            >
+              <Settings className="w-5 h-5" />
+              <span className="font-headline text-sm">Setting</span>
+            </Button>
+          </div>
         </nav>
 
         <div className="pt-8 border-t border-white/5 mt-auto">
@@ -195,11 +269,7 @@ export default function StudioPage() {
           <Button 
             variant="ghost" 
             className="w-full h-12 justify-start gap-4 text-red-500 hover:text-red-400 hover:bg-red-500/10 rounded-2xl transition-all"
-            onClick={async () => {
-              const { getAuth } = await import('firebase/auth');
-              await getAuth().signOut();
-              router.push("/login");
-            }}
+            onClick={() => setIsLogoutConfirmOpen(true)}
           >
             <LogOut className="w-5 h-5" />
             <span className="font-headline text-sm font-bold uppercase tracking-widest">Terminate Link</span>
@@ -224,7 +294,7 @@ export default function StudioPage() {
           </div>
         ) : view === 'map' ? (
           <div className="h-full animate-in fade-in zoom-in duration-500">
-            <header className="mb-12">
+            <header className="mb-12 xl:mt-0 mt-20">
                <h1 className="text-5xl font-black font-headline tracking-tighter text-white mb-2">Global Sat-Map</h1>
                <p className="text-muted-foreground">Real-time satellite tracking of atmospheric anomalies.</p>
             </header>
@@ -257,7 +327,7 @@ export default function StudioPage() {
           </div>
         ) : (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
+            <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12 xl:mt-0 mt-20">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge variant="outline" className="px-3 py-1 border-primary/30 text-primary bg-primary/5 rounded-full flex items-center gap-2">
@@ -375,6 +445,60 @@ export default function StudioPage() {
           </div>
         )}
       </main>
+
+      {/* Pop-up: Setting is disable */}
+      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+        <DialogContent className="glass-morphism border-white/10 rounded-3xl shadow-2xl max-w-sm">
+          <DialogHeader className="text-center space-y-4 pt-6">
+            <div className="mx-auto w-16 h-16 bg-muted/20 rounded-full flex items-center justify-center text-muted-foreground">
+               <Settings className="w-8 h-8" />
+            </div>
+            <DialogTitle className="text-2xl font-black font-headline tracking-tighter text-white">Access Denied</DialogTitle>
+            <p className="text-muted-foreground font-body text-sm">Setting is disable.</p>
+          </DialogHeader>
+          <DialogFooter className="mt-6">
+            <Button 
+              onClick={() => setIsSettingsOpen(false)}
+              className="w-full h-12 bg-white/10 hover:bg-white/20 text-white font-headline rounded-2xl border border-white/5 transition-all"
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Pop-up: Logout Confirmation */}
+      <AlertDialog open={isLogoutConfirmOpen} onOpenChange={setIsLogoutConfirmOpen}>
+        <AlertDialogContent className="glass-morphism border-white/10 rounded-3xl shadow-2xl max-w-sm">
+          <AlertDialogHeader className="text-center space-y-4 pt-6">
+            <div className="mx-auto w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center text-red-500">
+               <LogOut className="w-8 h-8" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black font-headline tracking-tighter text-white">Are You Sure ?</AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground font-body text-sm">
+              Terminating the session will disconnect you from all active satellite feeds.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mt-8 flex-row gap-3">
+            <AlertDialogCancel asChild>
+              <Button 
+                variant="ghost"
+                className="flex-1 h-12 bg-white/5 hover:bg-white/10 text-white font-headline rounded-2xl border border-white/5 transition-all"
+              >
+                Close
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button 
+                onClick={handleLogout}
+                className="flex-1 h-12 bg-red-500 hover:bg-red-600 text-white font-headline rounded-2xl shadow-lg shadow-red-500/20 transition-all"
+              >
+                Yes
+              </Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
