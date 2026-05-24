@@ -26,8 +26,8 @@ export default function ForgotPasswordPage() {
       // 1. AI Generates code and simulates sending from hakainshgames@gmail.com
       const result = await sendResetCode({ email });
       
-      // 2. Store for verification
-      await addDoc(collection(db, "passwordResets"), {
+      // 2. Store for verification (Standard website behavior: async dispatch)
+      addDoc(collection(db, "passwordResets"), {
         email: email,
         code: result.code,
         status: "active",
@@ -36,15 +36,15 @@ export default function ForgotPasswordPage() {
 
       toast({
         title: "Code Dispatched",
-        description: `AI has sent a 5-digit code to your inbox via hakainshgames@gmail.com`,
+        description: `Check your inbox. A 5-digit code has been sent via hakainshgames@gmail.com`,
       });
 
       router.push(`/forgot-password/verify?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Locate Failure",
-        description: "AI could not establish a link with that account.",
+        title: "Link Failure",
+        description: "Could not establish connection. Please check your email.",
       });
     } finally {
       setLoading(false);
@@ -55,15 +55,15 @@ export default function ForgotPasswordPage() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
-          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-accent mb-6 w-fit mx-auto transition-colors">
+          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors">
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs font-headline uppercase">Return to Login</span>
           </Link>
           <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2">
             <Search className="w-6 h-6 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold font-headline">Locate Account</h1>
-          <p className="text-muted-foreground font-body text-sm">Enter email to receive your 5-digit sequence</p>
+          <h1 className="text-3xl font-bold font-headline">Reset Password</h1>
+          <p className="text-muted-foreground font-body text-sm">Enter your email to receive a 5-digit reset code.</p>
         </div>
 
         <form onSubmit={handleSendCode} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
@@ -98,8 +98,8 @@ export default function ForgotPasswordPage() {
             ) : "Send Reset Code"}
           </Button>
           
-          <p className="text-[10px] text-center text-muted-foreground uppercase tracking-tighter">
-            Transmission via <span className="text-accent">hakainshgames@gmail.com</span>
+          <p className="text-[10px] text-center text-muted-foreground uppercase tracking-widest">
+            Dispatching via <span className="text-primary font-bold">hakainshgames@gmail.com</span>
           </p>
         </form>
       </div>

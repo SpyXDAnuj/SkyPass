@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A fast Genkit flow for custom password reset code generation.
+ * @fileOverview A high-speed Genkit flow for custom password reset code generation.
  * 
  * - sendResetCode - Generates a 5-digit code and simulates sending from hakainshgames@gmail.com.
  */
@@ -32,16 +32,14 @@ const sendResetCodeFlow = ai.defineFlow(
     outputSchema: SendResetCodeOutputSchema,
   },
   async (input) => {
-    // Immediate code generation for speed
+    // Immediate code generation for maximum speed
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     
+    // Minimalist AI call for ultra-fast "transmission confirmation"
     const { text } = await ai.generate({
-      prompt: `Fast Action Required:
-      The user ${input.email} requested a password reset. 
-      Simulate sending the code ${code} from "hakainshgames@gmail.com" immediately.
-      Respond with a very brief confirmation message that the transmission is complete.`,
+      prompt: `Confirm transmission of reset code ${code} to ${input.email} from hakainshgames@gmail.com. Reply in 5 words or less.`,
       config: {
-        maxOutputTokens: 100, // Keep it short and fast
+        maxOutputTokens: 20,
       }
     });
 

@@ -72,7 +72,7 @@ export default function RegisterPage() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6 py-12">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
-          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-accent mb-6 w-fit mx-auto">
+          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors">
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs font-headline uppercase">Back to Login</span>
           </Link>
@@ -142,7 +142,7 @@ export default function RegisterPage() {
           <Button 
             type="submit" 
             disabled={loading}
-            className="w-full h-12 bg-primary"
+            className="w-full h-12 bg-primary text-white font-headline rounded-xl"
           >
             {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Register"}
           </Button>
