@@ -23,8 +23,10 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     try {
+      // 1. AI Generates code and simulates sending from hakainshgames@gmail.com
       const result = await sendResetCode({ email });
       
+      // 2. Store for verification
       await addDoc(collection(db, "passwordResets"), {
         email: email,
         code: result.code,
@@ -34,7 +36,7 @@ export default function ForgotPasswordPage() {
 
       toast({
         title: "Code Dispatched",
-        description: `AI has sent a 5-digit code to ${email} via hakainshgames@gmail.com`,
+        description: `AI has sent a 5-digit code to your inbox via hakainshgames@gmail.com`,
       });
 
       router.push(`/forgot-password/verify?email=${encodeURIComponent(email)}`);
@@ -42,7 +44,7 @@ export default function ForgotPasswordPage() {
       toast({
         variant: "destructive",
         title: "Locate Failure",
-        description: "AI could not locate your account credentials.",
+        description: "AI could not establish a link with that account.",
       });
     } finally {
       setLoading(false);
@@ -61,7 +63,7 @@ export default function ForgotPasswordPage() {
             <Search className="w-6 h-6 text-primary" />
           </div>
           <h1 className="text-3xl font-bold font-headline">Locate Account</h1>
-          <p className="text-muted-foreground font-body text-sm">AI will transmit your access code</p>
+          <p className="text-muted-foreground font-body text-sm">Enter email to receive your 5-digit sequence</p>
         </div>
 
         <form onSubmit={handleSendCode} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
@@ -88,8 +90,17 @@ export default function ForgotPasswordPage() {
             disabled={loading}
             className="w-full h-12 bg-primary text-white font-headline rounded-xl"
           >
-            {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Locate & Send Code"}
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="animate-spin w-4 h-4" />
+                <span>Locating Account...</span>
+              </div>
+            ) : "Send Reset Code"}
           </Button>
+          
+          <p className="text-[10px] text-center text-muted-foreground uppercase tracking-tighter">
+            Transmission via <span className="text-accent">hakainshgames@gmail.com</span>
+          </p>
         </form>
       </div>
     </div>
