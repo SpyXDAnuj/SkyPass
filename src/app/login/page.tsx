@@ -1,3 +1,4 @@
+
 "use client";
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -8,9 +9,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import { sendVerificationCode } from "@/ai/flows/send-verification-code";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
@@ -24,13 +26,13 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Prototype-level check for manual resets stored in Firestore
+      // 1. Check account presence
       const q = query(collection(db, "users"), where("email", "==", email));
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
         toast({
-          title: "Account missing",
+          title: "Authentication Failed",
           description: "account is missing or the account is not registered or credintial are expired",
           variant: "destructive",
         });
@@ -39,15 +41,11 @@ export default function LoginPage() {
       }
 
       const userData = querySnapshot.docs[0].data();
-      
-      // If a reset override exists, it MUST match exactly
+      let authUser;
+
+      // 2. Check override or normal auth
       if (userData.tempPasswordOverride) {
-        if (userData.tempPasswordOverride === password) {
-          toast({ title: "Authorization Accepted", description: "Secure session established." });
-          router.push("/studio");
-          return;
-        } else {
-          // Explicitly reject if it doesn't match the new password override
+        if (userData.tempPasswordOverride !== password) {
           toast({
             title: "Authentication Failed",
             description: "account is missing or the account is not registered or credintial are expired",
@@ -56,11 +54,34 @@ export default function LoginPage() {
           setLoading(false);
           return;
         }
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
       }
 
-      // Default Firebase Auth login if no override exists
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push("/studio");
+      // 3. Dispatch 6-digit verification code
+      const result = await sendVerificationCode({ email });
+      
+      if (!result.success) {
+        throw new Error("Dispatch failure");
+      }
+
+      // 4. Store verification
+      await addDoc(collection(db, "verifications"), {
+        email: email,
+        code: result.code,
+        status: "active",
+        createdAt: serverTimestamp()
+      });
+
+      // Sign out to ensure verification is the only way in
+      await signOut(auth);
+
+      toast({
+        title: "Authorization Pending",
+        description: "6-digit code dispatched to your email.",
+      });
+
+      router.push(`/verify-account?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         title: "Authentication Error",
@@ -126,7 +147,12 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
           >
-            {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Log in"}
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="animate-spin w-4 h-4" />
+                <span>Authorizing...</span>
+              </div>
+            ) : "Log in"}
           </Button>
 
           <div className="relative">

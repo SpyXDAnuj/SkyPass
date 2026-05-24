@@ -19,7 +19,9 @@
             "city": { "type": "string" }
           }
         },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", "format": "date-time" },
+        "tempPasswordOverride": { "type": "string" },
+        "lastPasswordReset": { "type": "string" }
       },
       "required": ["uid", "email"]
     },
@@ -36,9 +38,9 @@
         "reportedBy": { "type": "string", "description": "User UID" }
       }
     },
-    "PasswordReset": {
-      "title": "Password Reset Session",
-      "description": "Temporary session for custom password reset codes.",
+    "VerificationCode": {
+      "title": "Account Verification Code",
+      "description": "6-digit code for login/register verification.",
       "type": "object",
       "properties": {
         "email": { "type": "string" },
@@ -60,9 +62,9 @@
       "schema": "AtmosphericReport",
       "description": "Global atmospheric reports"
     },
-    "/passwordResets/{resetId}": {
-      "schema": "PasswordReset",
-      "description": "Tracking for 5-digit reset codes"
+    "/verifications/{verifyId}": {
+      "schema": "VerificationCode",
+      "description": "Tracking for 6-digit verification codes"
     }
   }
 }

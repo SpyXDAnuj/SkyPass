@@ -1,26 +1,19 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow users to manage their own profiles
     match /users/{userId} {
-      // Owner can do everything
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-      
-      // Prototype Support: Allow public read to check email and temp overrides
-      // and allow public update to specific password override fields
       allow read: if true;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys()
-        .hasOnly(['tempPasswordOverride', 'lastPasswordReset']);
+      allow write: if request.auth != null && request.auth.uid == userId;
+      allow update: if true;
     }
     
-    // Allow the password reset flow to function (5-digit sequence management)
-    match /passwordResets/{resetId} {
+    match /verifications/{verifyId} {
       allow create: if true;
       allow read, update: if true;
     }
     
-    // Global atmospheric reports
     match /reports/{reportId} {
       allow read: if true;
       allow write: if request.auth != null;

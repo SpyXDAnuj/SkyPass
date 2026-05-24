@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -9,9 +10,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { errorEmitter } from "@/firebase/error-emitter";
-import { FirestorePermissionError } from "@/firebase/errors";
+import { doc, setDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
+import { sendVerificationCode } from "@/ai/flows/send-verification-code";
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
@@ -41,24 +41,32 @@ export default function RegisterPage() {
         createdAt: serverTimestamp()
       };
 
-      await setDoc(doc(db, "users", user.uid), userData)
-        .catch(async () => {
-          const permissionError = new FirestorePermissionError({
-            path: `users/${user.uid}`,
-            operation: 'create',
-            requestResourceData: userData
-          });
-          errorEmitter.emit('permission-error', permissionError);
-        });
+      await setDoc(doc(db, "users", user.uid), userData);
 
-      // Sign out after registration to force the user to login manually as requested
+      // AI Generates code and dispatches via gmail
+      const result = await sendVerificationCode({ email: formData.email });
+      
+      if (!result.success) {
+        throw new Error("Dispatch failure");
+      }
+
+      // Store for verification
+      await addDoc(collection(db, "verifications"), {
+        email: formData.email,
+        code: result.code,
+        status: "active",
+        createdAt: serverTimestamp()
+      });
+
+      // Sign out to force manual verification/login flow
       await signOut(auth);
 
       toast({
         title: "Registration Success",
-        description: "Account created successfully. Please log in.",
+        description: "6-digit code sent. Please verify your identity.",
       });
-      router.push("/login");
+      
+      router.push(`/verify-account?email=${encodeURIComponent(formData.email)}`);
     } catch (error: any) {
       toast({
         title: "Registration Failed",
@@ -146,7 +154,12 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full h-12 bg-primary text-white font-headline rounded-xl"
           >
-            {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Register"}
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="animate-spin w-4 h-4" />
+                <span>Initializing...</span>
+              </div>
+            ) : "Register"}
           </Button>
         </form>
       </div>
