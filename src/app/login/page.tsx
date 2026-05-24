@@ -24,7 +24,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Prototype-level password check (checks for manual resets stored in Firestore)
+      // 1. Prototype-level check for manual resets stored in Firestore
       const q = query(collection(db, "users"), where("email", "==", email));
       const querySnapshot = await getDocs(q);
       
@@ -40,17 +40,17 @@ export default function LoginPage() {
 
       const userData = querySnapshot.docs[0].data();
       
-      // If an override exists (from a reset), it must be used
+      // If a reset override exists, it MUST match exactly
       if (userData.tempPasswordOverride) {
         if (userData.tempPasswordOverride === password) {
-          toast({ title: "Authorization Accepted", description: "Secure session established via reset sequence." });
+          toast({ title: "Authorization Accepted", description: "Secure session established." });
           router.push("/studio");
           return;
         } else {
-          // Reject the old password if a new one has been set
+          // Explicitly reject if it doesn't match the new password override
           toast({
             title: "Authentication Failed",
-            description: "The old password is now inactive. Please use your new credentials.",
+            description: "account is missing or the account is not registered or credintial are expired",
             variant: "destructive",
           });
           setLoading(false);
@@ -58,12 +58,12 @@ export default function LoginPage() {
         }
       }
 
-      // Default Firebase Auth login if no override is set
+      // Default Firebase Auth login if no override exists
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
       toast({
-        title: "Account missing",
+        title: "Authentication Error",
         description: "account is missing or the account is not registered or credintial are expired",
         variant: "destructive",
       });

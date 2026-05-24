@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -25,6 +24,7 @@ function ResetContent() {
     e.preventDefault();
     setError(null);
 
+    // Strict validation: mismatch check
     if (passwords.new !== passwords.confirm) {
       const msg = "the password dont match";
       setError(msg);
@@ -38,7 +38,7 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // Find the user profile to store the new password override for the prototype
+      // Find the user profile to apply the override (supports reusing old pass as new)
       const q = query(collection(db, "users"), where("email", "==", email));
       const querySnapshot = await getDocs(q);
       
@@ -53,7 +53,7 @@ function ResetContent() {
       setSuccess(true);
       toast({
         title: "Update Successful",
-        description: "Your credentials have been updated. Previous password is now inactive.",
+        description: "Your new password has been applied. Previous credentials are now inactive.",
       });
     } catch (err: any) {
       toast({
@@ -75,7 +75,7 @@ function ResetContent() {
         <div className="space-y-2">
           <h2 className="text-3xl font-bold font-headline text-white tracking-tight">Update Successful</h2>
           <p className="text-muted-foreground font-body text-sm">
-            The old password is now inactive. You can use your new credentials to log in.
+            You can now use your new credentials to access the terminal.
           </p>
         </div>
         <Button 
@@ -96,7 +96,7 @@ function ResetContent() {
         </div>
         <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Set New Password</h1>
         <p className="text-muted-foreground font-body text-sm">
-          Update credentials for <span className="text-white font-bold">{email}</span>
+          Updating access for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
 
