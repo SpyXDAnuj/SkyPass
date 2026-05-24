@@ -56,7 +56,6 @@ export default function RegisterPage() {
         title: "Registration Success",
         description: "Account created successfully.",
       });
-      // Automatically send to login page
       router.push("/login");
     } catch (error: any) {
       toast({

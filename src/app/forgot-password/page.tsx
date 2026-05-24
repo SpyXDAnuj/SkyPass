@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, ArrowLeft, Loader2, Sparkles } from "lucide-react";
+import { Mail, ArrowLeft, Loader2, Search } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { sendResetCode } from "@/ai/flows/send-reset-code";
@@ -25,7 +25,6 @@ export default function ForgotPasswordPage() {
     try {
       const result = await sendResetCode({ email });
       
-      // Store the active code in Firestore for verification
       await addDoc(collection(db, "passwordResets"), {
         email: email,
         code: result.code,
@@ -38,13 +37,12 @@ export default function ForgotPasswordPage() {
         description: `AI has sent a 5-digit code to ${email} via hakainshgames@gmail.com`,
       });
 
-      // Pass email to the next page via query param
       router.push(`/forgot-password/verify?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Communication Failure",
-        description: "AI could not locate your credentials.",
+        title: "Locate Failure",
+        description: "AI could not locate your account credentials.",
       });
     } finally {
       setLoading(false);
@@ -60,7 +58,7 @@ export default function ForgotPasswordPage() {
             <span className="text-xs font-headline uppercase">Return to Login</span>
           </Link>
           <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2">
-            <Sparkles className="w-6 h-6 text-primary" />
+            <Search className="w-6 h-6 text-primary" />
           </div>
           <h1 className="text-3xl font-bold font-headline">Locate Account</h1>
           <p className="text-muted-foreground font-body text-sm">AI will transmit your access code</p>
@@ -69,13 +67,13 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleSendCode} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Email Address</Label>
+              <Label htmlFor="email" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Email Address</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input 
                   id="email" 
                   type="email" 
-                  placeholder="operator@skypass.com" 
+                  placeholder="name@email.com" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10 h-12 bg-background/50 border-border focus:ring-primary"

@@ -3,7 +3,6 @@
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -27,7 +26,6 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
-      // Specifically check for user-not-found or invalid-credential to show the requested message
       if (
         error.code === "auth/user-not-found" || 
         error.code === "auth/invalid-credential" ||
@@ -121,7 +119,7 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-sm text-muted-foreground font-body">
-          New aviator?{" "}
+          Need an account?{" "}
           <Link href="/register" className="text-accent hover:text-primary font-bold transition-colors">Register</Link>
         </p>
       </div>

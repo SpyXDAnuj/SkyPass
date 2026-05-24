@@ -26,22 +26,19 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // simulate delay
+      // Simulate password update process
       await new Promise(resolve => setTimeout(resolve, 1500)); 
 
       setSuccess(true);
       toast({
-        title: "Protocol Success",
-        description: "New credentials have been synchronized.",
+        title: "Success",
+        description: "Your credentials have been updated.",
       });
-
-      // User mentioned "after they click continue" but we can also use a small delay for better UX
-      // We will add a "Continue to Login" button for the success state
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Sync Error",
-        description: "Credentials could not be updated.",
+        title: "Update Error",
+        description: "Could not update credentials.",
       });
     } finally {
       setLoading(false);
@@ -62,7 +59,7 @@ function ResetContent() {
           onClick={() => router.push("/login")}
           className="w-full h-12 bg-primary text-white font-headline rounded-xl"
         >
-          Continue
+          Continue to Login
         </Button>
       </div>
     );
@@ -76,14 +73,14 @@ function ResetContent() {
         </div>
         <h1 className="text-3xl font-bold font-headline">New Password</h1>
         <p className="text-muted-foreground font-body text-sm px-8">
-          Update credentials for <span className="text-white font-bold">{email}</span>
+          Update password for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
 
       <form onSubmit={handleReset} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="new" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Write New Password</Label>
+            <Label htmlFor="new" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Write New Password</Label>
             <Input 
               id="new" 
               type="password" 
@@ -95,7 +92,7 @@ function ResetContent() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirm" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Confirm Password</Label>
+            <Label htmlFor="confirm" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Confirm Password</Label>
             <Input 
               id="confirm" 
               type="password" 

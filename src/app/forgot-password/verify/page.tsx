@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, limit, orderBy, updateDoc, doc } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc } from "firebase/firestore";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -28,13 +28,10 @@ function VerifyContent() {
 
     setLoading(true);
     try {
-      // Find the active code for this email
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
-        where("status", "==", "active"),
-        orderBy("createdAt", "desc"),
-        limit(1)
+        where("status", "==", "active")
       );
 
       const querySnapshot = await getDocs(q);
@@ -43,24 +40,23 @@ function VerifyContent() {
         throw new Error("No active reset session found.");
       }
 
-      const resetDoc = querySnapshot.docs[0];
-      const data = resetDoc.data();
+      const activeResets = querySnapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+      const matchingReset = activeResets.find((r: any) => r.code === code);
 
-      if (data.code === code) {
-        // Deactivate the code immediately
-        await updateDoc(doc(db, "passwordResets", resetDoc.id), {
+      if (matchingReset) {
+        await updateDoc(doc(db, "passwordResets", matchingReset.id), {
           status: "used"
         });
 
-        toast({ title: "Identity Verified", description: "Session authorized. You may now reset your password." });
+        toast({ title: "Verified", description: "Code accepted. You may now reset your password." });
         router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}`);
       } else {
-        toast({ variant: "destructive", title: "Verification Failed", description: "Incorrect code sequence." });
+        toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence did not match." });
       }
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Auth Error",
+        title: "Verification Error",
         description: error.message || "Could not verify code.",
       });
     } finally {
@@ -83,7 +79,7 @@ function VerifyContent() {
       <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="code" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-center block">5-Digit Sequence</Label>
+            <Label htmlFor="code" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-center block">5-Digit sequence</Label>
             <Input 
               id="code" 
               type="text" 
@@ -105,7 +101,7 @@ function VerifyContent() {
         </Button>
         
         <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest">
-          Code will deactivate upon single use
+          Code deactivates after single use
         </p>
       </form>
     </div>
