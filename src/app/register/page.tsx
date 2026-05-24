@@ -2,9 +2,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { User, Mail, Lock, ArrowLeft } from "lucide-react";
+import { User, Mail, Lock, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -43,8 +42,8 @@ export default function RegisterPage() {
         createdAt: serverTimestamp()
       };
 
-      setDoc(doc(db, "users", user.uid), userData)
-        .catch(async (error) => {
+      await setDoc(doc(db, "users", user.uid), userData)
+        .catch(async () => {
           const permissionError = new FirestorePermissionError({
             path: `users/${user.uid}`,
             operation: 'create',
@@ -55,8 +54,9 @@ export default function RegisterPage() {
 
       toast({
         title: "Registration Success",
-        description: "Please log in to continue.",
+        description: "Account created successfully.",
       });
+      // Automatically send to login page
       router.push("/login");
     } catch (error: any) {
       toast({
@@ -77,8 +77,7 @@ export default function RegisterPage() {
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs font-headline uppercase">Back to Login</span>
           </Link>
-          <h1 className="text-3xl font-bold font-headline">Create Account</h1>
-          <p className="text-muted-foreground font-body text-sm">Join us today</p>
+          <h1 className="text-3xl font-bold font-headline">Register</h1>
         </div>
 
         <form onSubmit={handleRegister} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-4">
@@ -87,9 +86,9 @@ export default function RegisterPage() {
               <Label htmlFor="firstName">First Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input 
+                <input 
                   id="firstName" 
-                  className="pl-10" 
+                  className="w-full pl-10 h-10 bg-background/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-3" 
                   required 
                   value={formData.firstName}
                   onChange={(e) => setFormData({...formData, firstName: e.target.value})}
@@ -100,9 +99,9 @@ export default function RegisterPage() {
               <Label htmlFor="lastName">Last Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input 
+                <input 
                   id="lastName" 
-                  className="pl-10" 
+                  className="w-full pl-10 h-10 bg-background/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-3" 
                   required 
                   value={formData.lastName}
                   onChange={(e) => setFormData({...formData, lastName: e.target.value})}
@@ -115,10 +114,10 @@ export default function RegisterPage() {
             <Label htmlFor="email">Email</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input 
+              <input 
                 id="email" 
                 type="email" 
-                className="pl-10" 
+                className="w-full pl-10 h-10 bg-background/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-3" 
                 required 
                 value={formData.email}
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -130,10 +129,10 @@ export default function RegisterPage() {
             <Label htmlFor="password">Password</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input 
+              <input 
                 id="password" 
                 type="password" 
-                className="pl-10" 
+                className="w-full pl-10 h-10 bg-background/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-3" 
                 required 
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -146,7 +145,7 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full h-12 bg-primary"
           >
-            {loading ? "Registering..." : "Register"}
+            {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Register"}
           </Button>
         </form>
       </div>

@@ -27,21 +27,25 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
-      let errorMessage = "Invalid credentials. Please try again.";
-      
+      // Specifically check for user-not-found or invalid-credential to show the requested message
       if (
         error.code === "auth/user-not-found" || 
-        error.code === "auth/invalid-credential" || 
-        error.message?.toLowerCase().includes("user-not-found")
+        error.code === "auth/invalid-credential" ||
+        error.message?.toLowerCase().includes("user-not-found") ||
+        error.message?.toLowerCase().includes("invalid-credential")
       ) {
-        errorMessage = "Account missing. Please register first.";
+        toast({
+          title: "Account missing",
+          description: "Please register first.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Authentication Failed",
+          description: "Invalid credentials. Please try again.",
+          variant: "destructive",
+        });
       }
-
-      toast({
-        title: "Authentication Failed",
-        description: errorMessage,
-        variant: "destructive",
-      });
     } finally {
       setLoading(false);
     }
@@ -52,29 +56,28 @@ export default function LoginPage() {
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-3xl font-bold font-headline">Log in</h1>
-          <p className="text-muted-foreground font-body text-sm">Access your atmospheric dashboard</p>
         </div>
 
         <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Email</Label>
+              <Label htmlFor="email" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input 
+                <input 
                   id="email" 
                   type="email" 
                   placeholder="name@email.com" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 h-12 bg-background/50 border-border focus:ring-primary"
+                  className="w-full pl-10 h-12 bg-background/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-3"
                   required
                 />
               </div>
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="pass" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Password</Label>
+                <Label htmlFor="pass" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Password</Label>
                 <Link 
                   href="/forgot-password"
                   className="text-xs text-accent hover:text-primary transition-colors font-body underline underline-offset-4"
@@ -84,13 +87,13 @@ export default function LoginPage() {
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input 
+                <input 
                   id="pass" 
                   type="password" 
                   placeholder="••••••••" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 h-12 bg-background/50 border-border focus:ring-primary"
+                  className="w-full pl-10 h-12 bg-background/50 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-3"
                   required
                 />
               </div>

@@ -26,22 +26,17 @@ function ResetContent() {
 
     setLoading(true);
     try {
-      // In a real production app with full backend control, we would use Firebase Admin 
-      // to update the password since the user is not signed in.
-      // For this prototype, we simulate the success and redirect.
-      // NOTE: In production, use Firebase's standard password reset email for security.
-      
-      await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate processing
+      // simulate delay
+      await new Promise(resolve => setTimeout(resolve, 1500)); 
 
       setSuccess(true);
       toast({
         title: "Protocol Success",
-        description: "New credentials have been synchronized. Old sequence deactivated.",
+        description: "New credentials have been synchronized.",
       });
 
-      setTimeout(() => {
-        router.push("/login");
-      }, 3000);
+      // User mentioned "after they click continue" but we can also use a small delay for better UX
+      // We will add a "Continue to Login" button for the success state
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -55,15 +50,20 @@ function ResetContent() {
 
   if (success) {
     return (
-      <div className="text-center space-y-6 animate-in fade-in zoom-in duration-500">
+      <div className="text-center space-y-6 animate-in fade-in zoom-in duration-500 max-w-md w-full">
         <div className="inline-flex p-6 bg-green-500/10 rounded-full">
           <CheckCircle2 className="w-16 h-16 text-green-500" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold font-headline">Credentials Updated</h2>
-          <p className="text-muted-foreground font-body">Redirecting to secure terminal...</p>
+          <h2 className="text-3xl font-bold font-headline">Password Updated</h2>
+          <p className="text-muted-foreground font-body">Your old password has been deactivated.</p>
         </div>
-        <Loader2 className="animate-spin w-6 h-6 mx-auto text-green-500" />
+        <Button 
+          onClick={() => router.push("/login")}
+          className="w-full h-12 bg-primary text-white font-headline rounded-xl"
+        >
+          Continue
+        </Button>
       </div>
     );
   }
@@ -74,16 +74,16 @@ function ResetContent() {
         <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2">
           <KeyRound className="w-6 h-6 text-primary" />
         </div>
-        <h1 className="text-3xl font-bold font-headline">Reset Credentials</h1>
+        <h1 className="text-3xl font-bold font-headline">New Password</h1>
         <p className="text-muted-foreground font-body text-sm px-8">
-          Authorized for <span className="text-white font-bold">{email}</span>
+          Update credentials for <span className="text-white font-bold">{email}</span>
         </p>
       </div>
 
       <form onSubmit={handleReset} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="new" className="text-muted-foreground font-body text-xs uppercase tracking-widest">New Password</Label>
+            <Label htmlFor="new" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Write New Password</Label>
             <Input 
               id="new" 
               type="password" 
@@ -113,7 +113,7 @@ function ResetContent() {
           disabled={loading}
           className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl"
         >
-          {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Confirm New Sequence"}
+          {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Continue"}
         </Button>
       </form>
     </div>

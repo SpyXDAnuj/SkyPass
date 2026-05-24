@@ -3,7 +3,7 @@
 /**
  * @fileOverview A Genkit flow that handles the custom password reset code generation.
  * 
- * - sendResetCode - Generates a 5-digit code and logs the "email sending" process.
+ * - sendResetCode - Generates a 5-digit code and simulates sending from hakainshgames@gmail.com.
  */
 
 import { ai } from '@/ai/genkit';
@@ -36,13 +36,13 @@ const sendResetCodeFlow = ai.defineFlow(
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     
     const { text } = await ai.generate({
-      prompt: `You are an automated security assistant for SkyPass. 
+      prompt: `You are an automated security assistant. 
       The user with email ${input.email} has requested a password reset.
       
-      Simulate sending a highly secure 5-digit code to their email from "hakainshgames@gmail.com".
-      Generate a professional confirmation message explaining that the code ${code} is now active and ready for verification.
+      Locate their account and simulate sending a highly secure 5-digit code to their email from "hakainshgames@gmail.com".
+      Explain that the code ${code} is now active and ready for verification.
       
-      Mention that this code is valid for one-time use only.`,
+      Mention that this code is valid for one-time use only and will deactivate after use.`,
     });
 
     return {
