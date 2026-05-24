@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -11,7 +10,7 @@ import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { sendResetCode } from "@/ai/flows/send-reset-code";
 import { useFirestore } from "@/firebase";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp, query, where, getDocs } from "firebase/firestore";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -23,10 +22,28 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. AI Generates code and dispatches via gmail
+      // 1. Check if account exists in the database first
+      const q = query(collection(db, "users"), where("email", "==", email));
+      const querySnapshot = await getDocs(q);
+      
+      if (querySnapshot.empty) {
+        toast({
+          variant: "destructive",
+          title: "Account missing",
+          description: "The account is not registered or missing from our database.",
+        });
+        setLoading(false);
+        return;
+      }
+
+      // 2. AI Generates code and dispatches via gmail
       const result = await sendResetCode({ email });
       
-      // 2. Store for verification - AWAIT this to ensure it exists before redirection
+      if (!result.success) {
+        throw new Error("Dispatch failure");
+      }
+
+      // 3. Store for verification
       await addDoc(collection(db, "passwordResets"), {
         email: email,
         code: result.code,

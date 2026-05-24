@@ -24,54 +24,49 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // Prototype-level password check
+      // 1. Prototype-level password check (checks for manual resets stored in Firestore)
       const q = query(collection(db, "users"), where("email", "==", email));
       const querySnapshot = await getDocs(q);
       
-      if (!querySnapshot.empty) {
-        const userData = querySnapshot.docs[0].data();
-        
-        // If an override exists (from a reset), it must be used
-        if (userData.tempPasswordOverride) {
-          if (userData.tempPasswordOverride === password) {
-            toast({ title: "Authorization Accepted", description: "Secure session established via reset sequence." });
-            router.push("/studio");
-            return;
-          } else {
-            // Reject the old password if a new one has been set
-            toast({
-              title: "Authentication Failed",
-              description: "The old password is now inactive. Please use your new credentials.",
-              variant: "destructive",
-            });
-            setLoading(false);
-            return;
-          }
+      if (querySnapshot.empty) {
+        toast({
+          title: "Account missing",
+          description: "account is missing or the account is not registered or credintial are expired",
+          variant: "destructive",
+        });
+        setLoading(false);
+        return;
+      }
+
+      const userData = querySnapshot.docs[0].data();
+      
+      // If an override exists (from a reset), it must be used
+      if (userData.tempPasswordOverride) {
+        if (userData.tempPasswordOverride === password) {
+          toast({ title: "Authorization Accepted", description: "Secure session established via reset sequence." });
+          router.push("/studio");
+          return;
+        } else {
+          // Reject the old password if a new one has been set
+          toast({
+            title: "Authentication Failed",
+            description: "The old password is now inactive. Please use your new credentials.",
+            variant: "destructive",
+          });
+          setLoading(false);
+          return;
         }
       }
 
-      // Default Firebase Auth login
+      // Default Firebase Auth login if no override is set
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
-      if (
-        error.code === "auth/user-not-found" || 
-        error.code === "auth/invalid-credential" ||
-        error.message?.toLowerCase().includes("user-not-found") ||
-        error.message?.toLowerCase().includes("invalid-credential")
-      ) {
-        toast({
-          title: "Account missing",
-          description: "This email is not registered or credentials have expired.",
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Authentication Failed",
-          description: "Invalid credentials. Please try again.",
-          variant: "destructive",
-        });
-      }
+      toast({
+        title: "Account missing",
+        description: "account is missing or the account is not registered or credintial are expired",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
