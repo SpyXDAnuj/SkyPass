@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -7,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KeyRound, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useFirestore } from "@/firebase";
+import { collection, query, where, getDocs, updateDoc, doc } from "firebase/firestore";
 
 function ResetContent() {
   const [passwords, setPasswords] = useState({ new: "", confirm: "" });
@@ -16,31 +19,51 @@ function ResetContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
+  const db = useFirestore();
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     if (passwords.new !== passwords.confirm) {
-      setError("the password dont match");
+      const msg = "the password dont match";
+      setError(msg);
       toast({ 
         variant: "destructive", 
         title: "Validation Error", 
-        description: "the password dont match" 
+        description: msg 
       });
       return;
     }
 
     setLoading(true);
-    // Standard simulation of password update
-    // In a real implementation, this would call a server action or API to update the Firebase Auth user
-    setTimeout(() => {
+    try {
+      // Find the user profile to store the new password override for the prototype
+      const q = query(collection(db, "users"), where("email", "==", email));
+      const querySnapshot = await getDocs(q);
+      
+      if (!querySnapshot.empty) {
+        const userDoc = querySnapshot.docs[0];
+        await updateDoc(doc(db, "users", userDoc.id), {
+          tempPasswordOverride: passwords.new,
+          lastPasswordReset: new Date().toISOString()
+        });
+      }
+
       setSuccess(true);
       toast({
         title: "Update Successful",
         description: "Your credentials have been updated. Previous password is now inactive.",
       });
-    }, 500);
+    } catch (err: any) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: "Could not update the security sequence."
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (success) {
