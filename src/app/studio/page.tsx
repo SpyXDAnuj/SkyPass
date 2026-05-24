@@ -68,7 +68,6 @@ export default function StudioPage() {
     const fetchWeather = async (lat?: number, lng?: number) => {
       try {
         setLoadingWeather(true);
-        // If coordinates are missing, attempt IP-based geolocation fallback
         let finalLat = lat;
         let finalLng = lng;
 
@@ -113,7 +112,7 @@ export default function StudioPage() {
         },
         (geoError) => {
           console.warn("Geolocation denied or failed, attempting IP tracking:", geoError.message);
-          fetchWeather(); // Will trigger IP fallback inside fetchWeather
+          fetchWeather();
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
       );
@@ -174,8 +173,6 @@ export default function StudioPage() {
             variant="ghost" 
             className="w-full h-12 justify-start gap-4 text-red-500 hover:text-red-400 hover:bg-red-500/10 rounded-2xl transition-all"
             onClick={() => {
-              const auth = (window as any).firebaseAuth;
-              if (auth) auth.signOut();
               router.push("/login");
             }}
           >

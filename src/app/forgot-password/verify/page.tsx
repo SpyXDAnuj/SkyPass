@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit, orderBy } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -32,7 +32,7 @@ function VerifyContent() {
         collection(db, "passwordResets"),
         where("email", "==", email),
         where("status", "==", "active"),
-        limit(5)
+        limit(10)
       );
 
       const querySnapshot = await getDocs(q);
@@ -43,7 +43,7 @@ function VerifyContent() {
         return;
       }
 
-      // Find the specific matching code
+      // Find the specific matching code among active ones
       const resetDoc = querySnapshot.docs.find(doc => doc.data().code === code);
 
       if (!resetDoc) {
@@ -63,7 +63,7 @@ function VerifyContent() {
       toast({
         variant: "destructive",
         title: "Verification Error",
-        description: "Protocol failure. Please try again.",
+        description: "Protocol failure. Please ensure your database rules allow access.",
       });
       setLoading(false);
     }

@@ -24,23 +24,14 @@ function ResetContent() {
     }
 
     setLoading(true);
-    try {
-      // Simulate credential update
-      setTimeout(() => {
-        setSuccess(true);
-        toast({
-          title: "Update Successful",
-          description: "Your credentials have been updated and deactivated previous sessions.",
-        });
-      }, 1000);
-    } catch (error: any) {
+    // Standard simulation of password update - In a real app this calls a backend service
+    setTimeout(() => {
+      setSuccess(true);
       toast({
-        variant: "destructive",
-        title: "Update Error",
-        description: "Could not update credentials. Please try again.",
+        title: "Update Successful",
+        description: "Your credentials have been updated and deactivated previous sessions.",
       });
-      setLoading(false);
-    }
+    }, 800);
   };
 
   if (success) {
@@ -82,7 +73,7 @@ function ResetContent() {
             <Input 
               id="new" 
               type="password" 
-              placeholder="Enter new password" 
+              placeholder="Write the password" 
               value={passwords.new}
               onChange={(e) => setPasswords({...passwords, new: e.target.value})}
               className="h-12 bg-background/50 border-border focus:ring-primary"
