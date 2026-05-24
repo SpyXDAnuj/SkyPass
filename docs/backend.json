@@ -35,6 +35,17 @@
         "condition": { "type": "string" },
         "reportedBy": { "type": "string", "description": "User UID" }
       }
+    },
+    "PasswordReset": {
+      "title": "Password Reset Session",
+      "description": "Temporary session for custom password reset codes.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "code": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "used"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -48,6 +59,10 @@
     "/reports/{reportId}": {
       "schema": "AtmosphericReport",
       "description": "Global atmospheric reports"
+    },
+    "/passwordResets/{resetId}": {
+      "schema": "PasswordReset",
+      "description": "Tracking for 5-digit reset codes"
     }
   }
 }

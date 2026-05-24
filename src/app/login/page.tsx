@@ -1,3 +1,4 @@
+
 "use client";
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -9,7 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/firebase";
-import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -26,7 +27,6 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push("/studio");
     } catch (error: any) {
-      // Specifically handle the "account missing" case
       let errorMessage = "Invalid credentials. Please try again.";
       
       if (
@@ -44,30 +44,6 @@ export default function LoginPage() {
       });
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleForgotPassword = async () => {
-    if (!email) {
-      toast({
-        title: "Email Required",
-        description: "Please enter your email address to reset your password.",
-        variant: "destructive",
-      });
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      toast({
-        title: "Reset Email Sent",
-        description: `Instructions have been sent to ${email}`,
-      });
-    } catch (error: any) {
-      toast({
-        title: "Reset Failed",
-        description: error.message || "Could not send reset email.",
-        variant: "destructive",
-      });
     }
   };
 
@@ -99,13 +75,12 @@ export default function LoginPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="pass" className="text-muted-foreground font-body text-xs uppercase tracking-widest">Password</Label>
-                <button 
-                  type="button"
-                  onClick={handleForgotPassword}
+                <Link 
+                  href="/forgot-password"
                   className="text-xs text-accent hover:text-primary transition-colors font-body underline underline-offset-4"
                 >
                   Forgot Password?
-                </button>
+                </Link>
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
