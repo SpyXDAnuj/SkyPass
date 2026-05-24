@@ -36,50 +36,53 @@ const sendResetCodeFlow = ai.defineFlow(
     // Immediate code generation for maximum speed
     const code = Math.floor(10000 + Math.random() * 90000).toString();
     
-    // Setup transporter (use App Password from Google)
-    // NOTE: In production, these should be in your environment variables
+    // Setup transporter using the provided App Password
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
         user: 'hakainshgames@gmail.com',
-        pass: process.env.GMAIL_APP_PASSWORD || '', // You must set this in your environment
+        pass: process.env.GMAIL_APP_PASSWORD || 'laicasnwhjzvhfng', 
       },
     });
 
+    let sentSuccessfully = false;
     try {
-      // If GMAIL_APP_PASSWORD is set, attempt to send real email
-      if (process.env.GMAIL_APP_PASSWORD) {
-        await transporter.sendMail({
-          from: '"SkyPass Security" <hakainshgames@gmail.com>',
-          to: input.email,
-          subject: "Your 5-Digit Reset Sequence",
-          text: `Your password reset code is: ${code}. This code will deactivate after single use.`,
-          html: `
-            <div style="font-family: sans-serif; padding: 20px; background: #0a0c10; color: white; border-radius: 10px;">
-              <h2 style="color: #3b82f6;">SkyPass Security</h2>
-              <p>Your password reset sequence has been generated.</p>
-              <div style="font-size: 32px; font-weight: bold; letter-spacing: 5px; background: rgba(255,255,255,0.1); padding: 10px; text-align: center; border-radius: 5px;">
-                ${code}
-              </div>
-              <p style="font-size: 12px; color: #71717a; margin-top: 20px;">This code deactivates after single use. If you did not request this, please ignore this email.</p>
+      await transporter.sendMail({
+        from: '"SkyPass Security" <hakainshgames@gmail.com>',
+        to: input.email,
+        subject: "Your 5-Digit Reset Sequence",
+        text: `Your password reset code is: ${code}. This code will deactivate after single use.`,
+        html: `
+          <div style="font-family: sans-serif; padding: 20px; background: #0a0c10; color: white; border-radius: 10px; max-width: 400px; margin: auto; border: 1px solid #333;">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <h2 style="color: #3b82f6; margin: 0; font-size: 24px;">SkyPass Security</h2>
+              <p style="color: #71717a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Atmospheric Authentication</p>
             </div>
-          `,
-        });
-      }
+            <p>Your password reset sequence has been generated. Use the code below to authorize your credential update:</p>
+            <div style="font-size: 32px; font-weight: bold; letter-spacing: 10px; background: rgba(59, 130, 246, 0.1); padding: 20px; text-align: center; border-radius: 10px; color: #3b82f6; border: 1px dashed #3b82f6; margin: 20px 0;">
+              ${code}
+            </div>
+            <p style="font-size: 11px; color: #71717a; text-align: center; margin-top: 20px;">
+              This code is valid for a single attempt. If you did not initiate this request, secure your account immediately.
+            </p>
+          </div>
+        `,
+      });
+      sentSuccessfully = true;
     } catch (e) {
-      console.error("Failed to send real email, falling back to simulation:", e);
+      console.error("Email dispatch failed:", e);
     }
 
-    // AI confirms the logic regardless of transport status for the UI
+    // AI confirms the logic status for the UI response
     const { text } = await ai.generate({
-      prompt: `Confirm transmission of reset code ${code} to ${input.email} from hakainshgames@gmail.com. Reply in 5 words or less.`,
+      prompt: `Confirm the 5-digit sequence ${code} has been processed for ${input.email}. Reply with a brief, high-tech confirmation (max 5 words).`,
       config: {
         maxOutputTokens: 20,
       }
     });
 
     return {
-      success: true,
+      success: sentSuccessfully,
       code,
       message: text,
     };
