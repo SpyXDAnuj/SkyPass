@@ -5,9 +5,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // User Profile Rules
     match /users/{userId} {
-      // Anyone can verify their own profile, but only admin can list all users
-      allow get: if true;
-      allow list: if request.auth != null && request.auth.token.email == "anujkapadi909@gmail.com";
+      // Allow public read (get/list) so the login terminal can verify email existence
+      // and check for tempPasswordOverride before full authentication.
+      allow read: if true;
       allow create: if request.auth != null && request.auth.uid == userId;
       allow update: if (request.auth != null && request.auth.uid == userId) || (request.auth != null && request.auth.token.email == "anujkapadi909@gmail.com");
     }
