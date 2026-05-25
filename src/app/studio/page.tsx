@@ -442,7 +442,7 @@ export default function StudioPage() {
             <AlertDialogDescription className="text-muted-foreground font-body text-sm">This will disconnect your terminal from all active satellite feeds.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8 flex-row gap-3">
-            <AlertDialogCancel asChild><Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5">Abort</Button></AlertDialogCancel>
+            <AlertDialogCancel asChild><Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5">No</Button></AlertDialogCancel>
             <AlertDialogAction asChild><Button onClick={handleLogout} className="flex-1 h-12 bg-red-500 hover:bg-red-600 text-white font-headline">Yes</Button></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

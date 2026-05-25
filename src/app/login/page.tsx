@@ -44,7 +44,7 @@ export default function LoginPage() {
       // 2. Credential Verification
       if (userData.tempPasswordOverride) {
         if (userData.tempPasswordOverride !== password) {
-          throw new Error("Invalid terminal credentials.");
+          throw new Error("Invalid credentials.");
         }
       } else {
         await signInWithEmailAndPassword(auth, email, password);
@@ -114,7 +114,7 @@ export default function LoginPage() {
                   href="/forgot-password"
                   className="text-[10px] text-primary hover:text-white transition-colors font-bold uppercase tracking-widest"
                 >
-                  Reset Key
+                  Forgot Password
                 </Link>
               </div>
               <div className="relative">
@@ -159,8 +159,8 @@ export default function LoginPage() {
 
         <div className="text-center space-y-6">
           <p className="text-xs text-muted-foreground font-body">
-            New operator?{" "}
-            <Link href="/register" className="text-primary hover:text-white font-black transition-colors">Initialize Registration</Link>
+            New User?{" "}
+            <Link href="/register" className="text-primary hover:text-white font-black transition-colors">Register</Link>
           </p>
           <div className="pt-2">
             <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground">

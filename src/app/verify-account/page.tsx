@@ -113,7 +113,7 @@ function VerifyAccountContent() {
         <div className="text-center space-y-2">
           <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors group">
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Abort Sync</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em]">No</span>
           </Link>
           <div className="inline-flex p-4 bg-primary/10 rounded-[2rem] mb-2 ring-1 ring-primary/20">
             <ShieldCheck className="w-8 h-8 text-primary" />
