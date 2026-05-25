@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, Suspense, useRef } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
 import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function VerifyAccountContent() {
   const [code, setCode] = useState("");
@@ -17,7 +18,6 @@ function VerifyAccountContent() {
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
   const db = useFirestore();
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleVerify = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -28,7 +28,6 @@ function VerifyAccountContent() {
 
     setLoading(true);
     try {
-      // Optimized high-speed query
       const q = query(
         collection(db, "verifications"),
         where("email", "==", email),
@@ -44,7 +43,6 @@ function VerifyAccountContent() {
         return;
       }
 
-      // Quick validation
       const verifyDoc = querySnapshot.docs[0];
       if (verifyDoc.data().code !== code.toUpperCase()) {
         toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match." });
@@ -52,7 +50,6 @@ function VerifyAccountContent() {
         return;
       }
 
-      // Mark as used
       await updateDoc(doc(db, "verifications", verifyDoc.id), {
         status: "used"
       });
@@ -69,13 +66,8 @@ function VerifyAccountContent() {
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6);
-    setCode(val);
-  };
-
   return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center px-6" onClick={() => inputRef.current?.focus()}>
+    <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
           <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors">
@@ -91,39 +83,24 @@ function VerifyAccountContent() {
           </p>
         </div>
 
-        <div className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6 relative group">
-          <div className="flex justify-between gap-2">
-            {[...Array(6)].map((_, i) => (
-              <div 
-                key={i}
-                className={cn(
-                  "w-12 h-16 flex items-center justify-center text-3xl font-black rounded-xl border transition-all duration-300",
-                  code[i] ? "border-green-500 text-green-500 bg-green-500/10 shadow-[0_0_15px_rgba(34,197,94,0.3)]" : "border-border bg-background/50 text-white"
-                )}
-              >
-                {code[i] || ""}
-              </div>
-            ))}
+        <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="code" className="text-muted-foreground text-xs uppercase tracking-widest text-white/70">6-Character Sequence</Label>
+            <Input 
+              id="code"
+              type="text"
+              placeholder="Enter alphanumeric code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              className="h-12 bg-background/50 border-border focus:ring-primary text-center text-xl font-black tracking-[0.5em]"
+              required
+              autoFocus
+              autoComplete="off"
+            />
           </div>
 
-          <input 
-            ref={inputRef}
-            type="text"
-            maxLength={6}
-            value={code}
-            onChange={handleInputChange}
-            onPaste={(e) => {
-              const pastedData = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6);
-              setCode(pastedData);
-              e.preventDefault();
-            }}
-            className="absolute inset-0 opacity-0 cursor-default"
-            autoFocus
-            disabled={loading}
-          />
-
           <Button 
-            onClick={handleVerify}
+            type="submit"
             disabled={loading || code.length !== 6}
             className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
           >
@@ -141,9 +118,9 @@ function VerifyAccountContent() {
           </Button>
           
           <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-2">
-            Type or Paste Sequence
+            Alphanumeric Authentication
           </p>
-        </div>
+        </form>
       </div>
     </div>
   );

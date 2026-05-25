@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, Suspense, useRef } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
 import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -16,7 +17,6 @@ function VerifyContent() {
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
   const db = useFirestore();
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleVerify = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -27,7 +27,6 @@ function VerifyContent() {
 
     setLoading(true);
     try {
-      // Optimized direct lookup
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
@@ -60,13 +59,8 @@ function VerifyContent() {
     }
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5);
-    setCode(val);
-  };
-
   return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center px-6" onClick={() => inputRef.current?.focus()}>
+    <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
           <div className="inline-flex p-3 bg-accent/10 rounded-2xl mb-2">
@@ -78,39 +72,24 @@ function VerifyContent() {
           </p>
         </div>
 
-        <div className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6 relative">
-          <div className="flex justify-center gap-3">
-            {[...Array(5)].map((_, i) => (
-              <div 
-                key={i}
-                className={cn(
-                  "w-14 h-20 flex items-center justify-center text-4xl font-black rounded-xl border transition-all duration-300",
-                  code[i] ? "border-green-500 text-green-500 bg-green-500/10 shadow-[0_0_20px_rgba(34,197,94,0.4)]" : "border-border bg-background/50 text-white"
-                )}
-              >
-                {code[i] || ""}
-              </div>
-            ))}
+        <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="code" className="text-muted-foreground text-xs uppercase tracking-widest text-white/70">5-Character Key</Label>
+            <Input 
+              id="code"
+              type="text"
+              placeholder="Enter reset key"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              className="h-12 bg-background/50 border-border focus:ring-primary text-center text-xl font-black tracking-[0.5em]"
+              required
+              autoFocus
+              autoComplete="off"
+            />
           </div>
 
-          <input 
-            ref={inputRef}
-            type="text"
-            maxLength={5}
-            value={code}
-            onChange={handleInputChange}
-            onPaste={(e) => {
-              const pastedData = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5);
-              setCode(pastedData);
-              e.preventDefault();
-            }}
-            className="absolute inset-0 opacity-0 cursor-default"
-            autoFocus
-            disabled={loading}
-          />
-
           <Button 
-            onClick={handleVerify}
+            type="submit"
             disabled={loading || code.length !== 5}
             className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
           >
@@ -128,9 +107,9 @@ function VerifyContent() {
           </Button>
           
           <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-2">
-            Alphanumeric Authentication
+            Authorization Protocol
           </p>
-        </div>
+        </form>
       </div>
     </div>
   );
