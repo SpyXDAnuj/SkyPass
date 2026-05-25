@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, ArrowLeft, Send, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit, addDoc, serverTimestamp } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,29 +31,32 @@ function VerifyAccountContent() {
 
     setLoading(true);
     try {
+      // Find the most recent active verification code for this email
       const q = query(
         collection(db, "verifications"),
         where("email", "==", email),
         where("status", "==", "active"),
-        limit(1)
+        orderBy("createdAt", "desc")
       );
 
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
-        toast({ variant: "destructive", title: "Access Denied", description: "Verification sequence expired or invalid." });
+        toast({ variant: "destructive", title: "Access Denied", description: "No active verification sequence found." });
         setLoading(false);
         return;
       }
 
-      const verifyDoc = querySnapshot.docs[0];
-      if (verifyDoc.data().code !== code) {
-        toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match." });
+      // Check the latest one
+      const latestDoc = querySnapshot.docs[0];
+      if (latestDoc.data().code !== code) {
+        toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match our records." });
         setLoading(false);
         return;
       }
 
-      await updateDoc(doc(db, "verifications", verifyDoc.id), {
+      // Mark it as used
+      await updateDoc(doc(db, "verifications", latestDoc.id), {
         status: "used"
       });
 
@@ -63,7 +66,7 @@ function VerifyAccountContent() {
       toast({
         variant: "destructive",
         title: "Protocol Failure",
-        description: "Verification system offline.",
+        description: "Verification system link failure. Please try again.",
       });
       setLoading(false);
     }

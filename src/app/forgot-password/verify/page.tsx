@@ -3,14 +3,15 @@
 
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Loader2, Send, RefreshCw } from "lucide-react";
+import { ShieldCheck, Loader2, Send, RefreshCw, ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit, addDoc, serverTimestamp } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sendResetCode } from "@/ai/flows/send-reset-code";
+import Link from "next/link";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -34,29 +35,37 @@ function VerifyContent() {
         collection(db, "passwordResets"),
         where("email", "==", email),
         where("status", "==", "active"),
-        limit(1)
+        orderBy("createdAt", "desc")
       );
 
       const querySnapshot = await getDocs(q);
       
-      if (querySnapshot.empty || querySnapshot.docs[0].data().code !== code) {
+      if (querySnapshot.empty) {
+        toast({ variant: "destructive", title: "Incorrect Sequence", description: "No active reset sequence found." });
+        setLoading(false);
+        return;
+      }
+
+      // Check the latest one
+      const latestDoc = querySnapshot.docs[0];
+      if (latestDoc.data().code !== code) {
         toast({ variant: "destructive", title: "Incorrect Sequence", description: "The authorization key does not match." });
         setLoading(false);
         return;
       }
 
-      const resetDocId = querySnapshot.docs[0].id;
+      const resetDocId = latestDoc.id;
       await updateDoc(doc(db, "passwordResets", resetDocId), {
         status: "used"
       });
 
-      toast({ title: "Verified", description: "Access key accepted. Redirecting." });
+      toast({ title: "Verified", description: "Access key accepted. Redirecting to reset terminal." });
       router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Protocol Error",
-        description: "Failed to establish link.",
+        description: "Failed to establish link with security server.",
       });
       setLoading(false);
     }
@@ -94,6 +103,10 @@ function VerifyContent() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
+          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            <span className="text-xs font-headline uppercase">Back to Login</span>
+          </Link>
           <div className="inline-flex p-3 bg-accent/10 rounded-2xl mb-2">
             <ShieldCheck className="w-6 h-6 text-accent" />
           </div>
