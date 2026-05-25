@@ -30,7 +30,8 @@ import {
   Crosshair,
   Menu,
   Settings,
-  X
+  X,
+  ShieldHalf
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,7 @@ import { Badge } from "@/components/ui/badge";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -63,6 +65,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+const ADMIN_EMAIL = "anujkapadi909@gmail.com";
+
 export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
   const router = useRouter();
@@ -77,6 +81,8 @@ export default function StudioPage() {
   // Menu Pop-up States
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   const userDocRef = useMemo(() => {
     if (!db || !user) return null;
@@ -127,10 +133,10 @@ export default function StudioPage() {
         setWeatherData(report);
         setError(null);
 
-        if (db && user && ipInfo?.city) {
+        if (db && user) {
           updateDoc(doc(db, "users", user.uid), {
-            "location.lastCity": ipInfo.city,
-            "location.lastIp": ipInfo.ip,
+            "location.lastCity": ipInfo?.city || "Unknown",
+            "location.lastIp": ipInfo?.ip || "Unknown",
             lastSeen: serverTimestamp()
           });
         }
@@ -207,6 +213,18 @@ export default function StudioPage() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* Admin Panel Link (Top Right) */}
+      {isAdmin && (
+        <div className="absolute top-6 right-6 z-50">
+          <Link href="/admin">
+            <Button className="h-12 bg-primary/20 hover:bg-primary/30 border border-primary/40 rounded-2xl glass-morphism text-primary flex items-center gap-3 px-6 shadow-lg shadow-primary/20 transition-all group">
+              <ShieldHalf className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+              <span className="font-headline font-black text-xs uppercase tracking-widest">Admin Panel</span>
+            </Button>
+          </Link>
+        </div>
+      )}
 
       <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
         <div className="flex items-center gap-4 mb-16">
@@ -319,8 +337,8 @@ export default function StudioPage() {
                <div className="absolute bottom-10 left-10 space-y-2">
                  <Badge variant="outline" className="bg-black/60 border-primary/40 text-primary uppercase text-[8px] tracking-[0.2em] px-4 py-1">Sat-Link Active</Badge>
                  <div className="flex items-center gap-4 text-[10px] text-muted-foreground font-mono">
-                   <span>LAT: {weatherData?.current.pressure.toString().slice(0, 2)}.N</span>
-                   <span>LNG: {weatherData?.current.humidity.toString().slice(0, 2)}.E</span>
+                   <span>IP: {weatherData?.current.pressure.toString().slice(0, 2)}.N</span>
+                   <span>SAT: {weatherData?.current.humidity.toString().slice(0, 2)}.E</span>
                  </div>
                </div>
             </div>

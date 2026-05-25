@@ -16,7 +16,8 @@
           "properties": {
             "country": { "type": "string" },
             "province": { "type": "string" },
-            "city": { "type": "string" }
+            "city": { "type": "string" },
+            "lastIp": { "type": "string" }
           }
         },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -24,6 +25,16 @@
         "lastPasswordReset": { "type": "string" }
       },
       "required": ["uid", "email"]
+    },
+    "BannedIP": {
+      "title": "Banned IP",
+      "description": "Blacklisted IP addresses restricted from terminal access.",
+      "type": "object",
+      "properties": {
+        "ip": { "type": "string" },
+        "bannedAt": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string" }
+      }
     },
     "AtmosphericReport": {
       "title": "Atmospheric Report",
@@ -78,6 +89,10 @@
     "/users/{userId}": {
       "schema": "UserProfile",
       "description": "User profile data"
+    },
+    "/banned_ips/{banId}": {
+      "schema": "BannedIP",
+      "description": "Restricted network access points"
     },
     "/reports/{reportId}": {
       "schema": "AtmosphericReport",
