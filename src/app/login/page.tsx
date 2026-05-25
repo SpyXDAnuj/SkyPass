@@ -25,7 +25,6 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Check account presence
       const q = query(collection(db, "users"), where("email", "==", email));
       const querySnapshot = await getDocs(q);
       
@@ -41,7 +40,6 @@ export default function LoginPage() {
 
       const userData = querySnapshot.docs[0].data();
 
-      // 2. Check override or normal auth
       if (userData.tempPasswordOverride) {
         if (userData.tempPasswordOverride !== password) {
           toast({
@@ -56,14 +54,12 @@ export default function LoginPage() {
         await signInWithEmailAndPassword(auth, email, password);
       }
 
-      // 3. Dispatch 6-digit verification code
       const result = await sendVerificationCode({ email });
       
       if (!result.success) {
         throw new Error("Dispatch failure");
       }
 
-      // 4. Store verification
       await addDoc(collection(db, "verifications"), {
         email: email,
         code: result.code,
@@ -92,7 +88,7 @@ export default function LoginPage() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Log in</h1>
+          <h1 className="text-3xl font-bold font-headline text-white tracking-tight text-center">Log in</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
