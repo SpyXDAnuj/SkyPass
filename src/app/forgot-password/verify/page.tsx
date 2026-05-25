@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
 import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
+import { cn } from "@/lib/utils";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -17,17 +15,13 @@ function VerifyContent() {
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
   const db = useFirestore();
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (code.length !== 5) {
-      toast({ variant: "destructive", title: "Invalid Code", description: "Please enter a 5-digit code." });
-      return;
-    }
+  const handleVerify = async (finalCode: string) => {
+    if (finalCode.length !== 5) return;
 
     setLoading(true);
     try {
-      // High-speed optimized query
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
@@ -43,8 +37,7 @@ function VerifyContent() {
         return;
       }
 
-      // Find the specific matching code among active ones
-      const resetDoc = querySnapshot.docs.find(doc => doc.data().code === code);
+      const resetDoc = querySnapshot.docs.find(doc => doc.data().code === finalCode);
 
       if (!resetDoc) {
         toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence does not match." });
@@ -52,7 +45,6 @@ function VerifyContent() {
         return;
       }
 
-      // Deactivate code immediately
       await updateDoc(doc(db, "passwordResets", resetDoc.id), {
         status: "used"
       });
@@ -69,6 +61,12 @@ function VerifyContent() {
     }
   };
 
+  useEffect(() => {
+    if (code.length === 5 && !loading) {
+      handleVerify(code);
+    }
+  }, [code]);
+
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
@@ -82,40 +80,43 @@ function VerifyContent() {
           </p>
         </div>
 
-        <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="code" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-center block">5-Digit sequence</Label>
-              <Input 
-                id="code" 
-                type="text" 
-                placeholder="0 0 0 0 0" 
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 5))}
-                className="h-14 bg-background/50 border-border focus:ring-accent text-center text-3xl font-black tracking-[0.5em]"
-                required
-                disabled={loading}
-              />
-            </div>
+        <div className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6 relative">
+          <div className="flex justify-center gap-3">
+            {[...Array(5)].map((_, i) => (
+              <div 
+                key={i}
+                className={cn(
+                  "w-14 h-20 flex items-center justify-center text-4xl font-black rounded-xl border transition-all duration-300",
+                  code[i] ? "border-green-500 text-green-500 bg-green-500/10 shadow-[0_0_20px_rgba(34,197,94,0.4)]" : "border-border bg-background/50 text-white"
+                )}
+              >
+                {code[i] || ""}
+              </div>
+            ))}
           </div>
 
-          <Button 
-            type="submit" 
+          <input 
+            ref={inputRef}
+            type="text"
+            maxLength={5}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 5))}
+            className="absolute inset-0 opacity-0 cursor-default"
+            autoFocus
             disabled={loading}
-            className="w-full h-12 bg-accent hover:bg-accent/90 text-background font-headline rounded-xl shadow-lg transition-all"
-          >
-            {loading ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="animate-spin w-4 h-4" />
-                <span>Authorizing...</span>
-              </div>
-            ) : "Confirm Code"}
-          </Button>
+          />
+
+          {loading && (
+            <div className="flex items-center justify-center gap-2 py-2">
+              <Loader2 className="animate-spin w-4 h-4 text-accent" />
+              <span className="text-[10px] uppercase tracking-[0.2em] font-black text-accent">Authorizing...</span>
+            </div>
+          )}
           
-          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-4">
             Sequence deactivates after use
           </p>
-        </form>
+        </div>
       </div>
     </div>
   );
