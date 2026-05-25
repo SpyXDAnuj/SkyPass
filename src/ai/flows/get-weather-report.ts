@@ -4,7 +4,7 @@
  *
  * - getWeatherReport - A function that generates weather data for a specific location.
  * - GetWeatherReportInput - The input type (lat/lng).
- * - GetWeatherReportOutput - The detailed atmospheric report including nearest weather station.
+ * - GetWeatherReportOutput - The detailed atmospheric report including nearest weather station and simulated IP.
  */
 
 import {ai} from '@/ai/genkit';
@@ -25,8 +25,9 @@ const ForecastItemSchema = z.object({
 });
 
 const GetWeatherReportOutputSchema = z.object({
-  locationName: z.string().describe('The identified city or region name (e.g., Bhimdatta, London, etc.).'),
-  stationName: z.string().describe('The name of the nearest active weather station or satellite node.'),
+  locationName: z.string().describe('The identified city or region name.'),
+  stationName: z.string().describe('The name of the nearest active weather station.'),
+  stationIp: z.string().describe('A simulated technical IP address for the station (e.g. 192.168.x.x)'),
   current: z.object({
     temp: z.number(),
     condition: z.string(),
@@ -60,16 +61,10 @@ INPUT DATA:
 - Hint Context: "{{{locationName}}}"
 
 CRITICAL INSTRUCTION:
-1. **Identify Precise Location**: Use the Latitude and Longitude to identify the exact city. 
-   - If coordinates are approximately 28.94N, 80.19E, the location MUST be identified as "Bhimdatta, Nepal".
-   - DO NOT default to London or any other major city if coordinates point elsewhere.
-2. **Station Generation**: Create a professional, realistic name for the nearest major weather station or satellite terminal serving that specific city (e.g., "Bhimdatta Meteorological Hub").
-3. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast based on the local climate of that specific region.
-
-EMOJI PROTOCOL:
-- Sunny: ☀️
-- Clouds: ☁️
-- Rain: ⛈️
+1. **Identify Precise Location**: Use coordinates to identify the city. If approx 28.94N, 80.19E, it is "Bhimdatta, Nepal".
+2. **Station Generation**: Create a realistic station name (e.g. "Bhimdatta Meteorological Hub").
+3. **Technical IP**: Generate a unique, professional-looking IPv4 address for this specific weather station node.
+4. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast.
 
 The forecast must start from today.`,
 });
