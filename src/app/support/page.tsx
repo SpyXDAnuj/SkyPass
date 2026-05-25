@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -75,19 +76,6 @@ export default function SupportPage() {
                   <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Video Briefings</p>
                 </div>
               </button>
-
-              <button
-                onClick={() => router.push('/support/contact')}
-                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/40 transition-all group"
-              >
-                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-black font-headline uppercase tracking-tight">Contact Using Email</p>
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Secure Terminal Message</p>
-                </div>
-              </button>
             </div>
 
             <div className="relative py-4">
@@ -101,12 +89,12 @@ export default function SupportPage() {
 
             <div className="text-center space-y-2">
               <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold">Standard Protocol</p>
-              <a 
-                href="mailto:support@skypass.security" 
+              <Link 
+                href="/support/contact" 
                 className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-headline font-bold text-sm underline underline-offset-4"
               >
-                support@skypass.security
-              </a>
+                Contact using email
+              </Link>
             </div>
           </CardContent>
         </Card>
