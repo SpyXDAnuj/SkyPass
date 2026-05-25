@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, Suspense, useRef } from "react";
@@ -22,40 +23,34 @@ function VerifyContent() {
 
     setLoading(true);
     try {
+      // Optimized direct lookup
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
         where("status", "==", "active"),
-        limit(10)
+        limit(1)
       );
 
       const querySnapshot = await getDocs(q);
       
-      if (querySnapshot.empty) {
-        toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence is invalid or expired." });
+      if (querySnapshot.empty || querySnapshot.docs[0].data().code !== finalCode.toUpperCase()) {
+        toast({ variant: "destructive", title: "Incorrect Sequence", description: "The authorization key does not match." });
         setLoading(false);
         return;
       }
 
-      const resetDoc = querySnapshot.docs.find(doc => doc.data().code === finalCode);
-
-      if (!resetDoc) {
-        toast({ variant: "destructive", title: "Incorrect Code", description: "The 5-digit sequence does not match." });
-        setLoading(false);
-        return;
-      }
-
-      await updateDoc(doc(db, "passwordResets", resetDoc.id), {
+      const resetDocId = querySnapshot.docs[0].id;
+      await updateDoc(doc(db, "passwordResets", resetDocId), {
         status: "used"
       });
 
-      toast({ title: "Verified", description: "Sequence accepted. Proceeding to reset." });
+      toast({ title: "Verified", description: "Access key accepted. Redirecting." });
       router.push(`/forgot-password/reset?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Verification Error",
-        description: "Protocol failure. Please ensure your database rules allow access.",
+        title: "Protocol Error",
+        description: "Failed to establish link.",
       });
       setLoading(false);
     }
@@ -67,8 +62,13 @@ function VerifyContent() {
     }
   }, [code]);
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5);
+    setCode(val);
+  };
+
   return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
+    <div className="relative min-h-screen bg-background flex items-center justify-center px-6" onClick={() => inputRef.current?.focus()}>
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
           <div className="inline-flex p-3 bg-accent/10 rounded-2xl mb-2">
@@ -76,7 +76,7 @@ function VerifyContent() {
           </div>
           <h1 className="text-3xl font-bold font-headline text-white">Verify Identity</h1>
           <p className="text-muted-foreground font-body text-sm px-8">
-            Enter the 5-digit sequence sent to <span className="text-white font-bold">{email}</span>
+            Enter 5-char sequence for <span className="text-white font-bold">{email}</span>
           </p>
         </div>
 
@@ -100,7 +100,12 @@ function VerifyContent() {
             type="text"
             maxLength={5}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 5))}
+            onChange={handleInputChange}
+            onPaste={(e) => {
+              const pastedData = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5);
+              setCode(pastedData);
+              e.preventDefault();
+            }}
             className="absolute inset-0 opacity-0 cursor-default"
             autoFocus
             disabled={loading}
@@ -109,12 +114,12 @@ function VerifyContent() {
           {loading && (
             <div className="flex items-center justify-center gap-2 py-2">
               <Loader2 className="animate-spin w-4 h-4 text-accent" />
-              <span className="text-[10px] uppercase tracking-[0.2em] font-black text-accent">Authorizing...</span>
+              <span className="text-[10px] uppercase tracking-[0.2em] font-black text-accent">Synchronizing...</span>
             </div>
           )}
           
           <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-4">
-            Sequence deactivates after use
+            Alphanumeric Authentication
           </p>
         </div>
       </div>

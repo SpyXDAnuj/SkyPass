@@ -1,9 +1,9 @@
 
 'use server';
 /**
- * @fileOverview A high-speed Genkit flow for 6-digit verification code generation and delivery.
+ * @fileOverview A high-speed Genkit flow for 6-character alphanumeric verification code generation and delivery.
  * 
- * - sendVerificationCode - Generates a 6-digit code and handles the delivery logic with streamlined AI content.
+ * - sendVerificationCode - Generates a 6-char alphanumeric code and handles the delivery logic.
  */
 
 import { ai } from '@/ai/genkit';
@@ -33,11 +33,16 @@ const sendVerificationCodeFlow = ai.defineFlow(
     outputSchema: SendVerificationCodeOutputSchema,
   },
   async (input) => {
-    const code = Math.floor(100000 + Math.random() * 899999).toString();
+    // Generate 6-character alphanumeric code
+    const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) {
+      code += charset.charAt(Math.floor(Math.random() * charset.length));
+    }
     
-    // Optimized high-speed AI prompt for faster response times
+    // Ultra-short AI prompt for speed
     const { text: emailBody } = await ai.generate({
-      prompt: `Generate a one-sentence high-tech security greeting for SkyPass Identity Authorization. Verification sequence: ${code}.`,
+      prompt: `SkyPass Identity Sequence: ${code}. Write a 5-word high-tech greeting.`,
     });
 
     const transporter = nodemailer.createTransport({
@@ -61,7 +66,7 @@ const sendVerificationCodeFlow = ai.defineFlow(
               <h2 style="color: white; margin: 0; font-size: 24px;">SkyPass Security</h2>
             </div>
             <p style="text-align: center; color: #a1a1aa;">${emailBody}</p>
-            <div style="font-size: 32px; font-weight: 900; letter-spacing: 10px; background: rgba(59, 130, 246, 0.1); padding: 20px; text-align: center; border-radius: 15px; color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); margin: 20px 0;">
+            <div style="font-size: 32px; font-weight: 900; letter-spacing: 10px; background: rgba(59, 130, 246, 0.1); padding: 20px; text-align: center; border-radius: 15px; color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); margin: 20px 0; font-family: monospace;">
               ${code}
             </div>
           </div>
@@ -69,7 +74,7 @@ const sendVerificationCodeFlow = ai.defineFlow(
       });
       sentSuccessfully = true;
     } catch (e) {
-      // Background logging
+      // Log failure locally if needed
     }
 
     return {

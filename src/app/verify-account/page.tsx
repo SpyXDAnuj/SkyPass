@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, Suspense, useRef } from "react";
@@ -23,11 +24,12 @@ function VerifyAccountContent() {
 
     setLoading(true);
     try {
+      // Optimized high-speed query
       const q = query(
         collection(db, "verifications"),
         where("email", "==", email),
         where("status", "==", "active"),
-        limit(10)
+        limit(1)
       );
 
       const querySnapshot = await getDocs(q);
@@ -38,14 +40,15 @@ function VerifyAccountContent() {
         return;
       }
 
-      const verifyDoc = querySnapshot.docs.find(doc => doc.data().code === finalCode);
-
-      if (!verifyDoc) {
-        toast({ variant: "destructive", title: "Incorrect Code", description: "The 6-digit sequence does not match." });
+      // Quick validation
+      const verifyDoc = querySnapshot.docs[0];
+      if (verifyDoc.data().code !== finalCode.toUpperCase()) {
+        toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match." });
         setLoading(false);
         return;
       }
 
+      // Mark as used
       await updateDoc(doc(db, "verifications", verifyDoc.id), {
         status: "used"
       });
@@ -56,7 +59,7 @@ function VerifyAccountContent() {
       toast({
         variant: "destructive",
         title: "Protocol Failure",
-        description: "Verification system offline. Please try again.",
+        description: "Verification system offline.",
       });
       setLoading(false);
     }
@@ -68,8 +71,14 @@ function VerifyAccountContent() {
     }
   }, [code]);
 
+  // Handle manual focus and pasting
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6);
+    setCode(val);
+  };
+
   return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
+    <div className="relative min-h-screen bg-background flex items-center justify-center px-6" onClick={() => inputRef.current?.focus()}>
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
           <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors">
@@ -81,11 +90,11 @@ function VerifyAccountContent() {
           </div>
           <h1 className="text-3xl font-bold font-headline text-white">Verify Identity</h1>
           <p className="text-muted-foreground font-body text-sm px-8">
-            Enter the 6-digit sequence sent to <span className="text-white font-bold">{email}</span>
+            Enter sequence for <span className="text-white font-bold">{email}</span>
           </p>
         </div>
 
-        <div className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6 relative">
+        <div className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6 relative group">
           <div className="flex justify-between gap-2">
             {[...Array(6)].map((_, i) => (
               <div 
@@ -105,21 +114,26 @@ function VerifyAccountContent() {
             type="text"
             maxLength={6}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            onChange={handleInputChange}
+            onPaste={(e) => {
+              const pastedData = e.clipboardData.getData('text').replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6);
+              setCode(pastedData);
+              e.preventDefault();
+            }}
             className="absolute inset-0 opacity-0 cursor-default"
             autoFocus
             disabled={loading}
           />
 
           {loading && (
-            <div className="flex items-center justify-center gap-2 py-2">
+            <div className="flex items-center justify-center gap-2 py-2 animate-in fade-in duration-300">
               <Loader2 className="animate-spin w-4 h-4 text-accent" />
               <span className="text-[10px] uppercase tracking-[0.2em] font-black text-accent">Authorizing...</span>
             </div>
           )}
           
           <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-4">
-            Sequence expires after a single use
+            Type or Paste Sequence
           </p>
         </div>
       </div>
