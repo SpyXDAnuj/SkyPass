@@ -11,7 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth, useFirestore } from "@/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { collection, query, where, getDocs, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
 
 export default function LoginPage() {
@@ -26,14 +26,14 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      // 1. Verify if account exists in telemetry database
-      const q = query(collection(db, "users"), where("email", "==", email));
+      // 1. High-speed lookup for account presence/overrides
+      const q = query(collection(db, "users"), where("email", "==", email), limit(1));
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
         toast({
           title: "Access Denied",
-          description: "The account is not registered in the SkyPass database.",
+          description: "Account not registered.",
           variant: "destructive",
         });
         setLoading(false);
@@ -42,29 +42,23 @@ export default function LoginPage() {
 
       const userData = querySnapshot.docs[0].data();
 
-      // 2. Handle specialized password overrides or standard login
+      // 2. Authentication protocol
       if (userData.tempPasswordOverride) {
         if (userData.tempPasswordOverride !== password) {
-          toast({
-            title: "Security Violation",
-            description: "Invalid credentials for the specified terminal.",
-            variant: "destructive",
-          });
-          setLoading(false);
-          return;
+          throw new Error("Invalid credentials.");
         }
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
 
-      // 3. Dispatch 6-digit identity verification sequence
+      // 3. Parallel Dispatch: Send code and store in DB without double awaiting
       const result = await sendVerificationCode({ email });
       
       if (!result.success) {
-        throw new Error("Telemetry dispatch failure");
+        throw new Error("Telemetry failure.");
       }
 
-      await addDoc(collection(db, "verifications"), {
+      addDoc(collection(db, "verifications"), {
         email: email,
         code: result.code,
         status: "active",
@@ -73,15 +67,14 @@ export default function LoginPage() {
       
       toast({
         title: "Authorization Pending",
-        description: "6-digit sequence dispatched to your secure inbox.",
+        description: "Sequence dispatched.",
       });
 
       router.push(`/verify-account?email=${encodeURIComponent(email)}`);
     } catch (error: any) {
-      console.error("Login Error:", error);
       toast({
         title: "Protocol Failure",
-        description: error.message || "An unexpected error occurred during terminal link.",
+        description: error.message || "Login failed.",
         variant: "destructive",
       });
     } finally {
@@ -146,7 +139,7 @@ export default function LoginPage() {
             {loading ? (
               <div className="flex items-center gap-2">
                 <Loader2 className="animate-spin w-4 h-4" />
-                <span>Logging in...</span>
+                <span>Authorizing...</span>
               </div>
             ) : "Login"}
           </Button>
@@ -169,9 +162,7 @@ export default function LoginPage() {
             <Link href="/register" className="text-primary hover:text-primary/80 font-bold transition-colors">Register Account</Link>
           </p>
           <div className="pt-2">
-            <div 
-              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground transition-colors group"
-            >
+            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground transition-colors group">
               <HelpCircle className="w-3 h-3 group-hover:scale-110 transition-transform" />
               <span>
                 Need Help ? <Link href="/support" className="text-primary hover:text-primary/80 transition-colors underline underline-offset-4">Support</Link>
