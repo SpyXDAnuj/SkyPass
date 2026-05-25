@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -6,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, ArrowLeft, Send, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, addDoc, serverTimestamp, limit } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, addDoc, serverTimestamp, limit, orderBy } from "firebase/firestore";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,37 +30,44 @@ function VerifyAccountContent() {
 
     setLoading(true);
     try {
-      // Optimized query: Search directly for the email + code combination to avoid index requirements
+      // Find the most recent active verification code for this email
       const q = query(
         collection(db, "verifications"),
         where("email", "==", email),
-        where("code", "==", code),
         where("status", "==", "active"),
+        orderBy("createdAt", "desc"),
         limit(1)
       );
 
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
-        toast({ variant: "destructive", title: "Access Denied", description: "The sequence does not match our records or has expired." });
+        toast({ variant: "destructive", title: "No Active Sequence", description: "Please request a new authorization key." });
         setLoading(false);
         return;
       }
 
       const latestDoc = querySnapshot.docs[0];
+      const serverCode = latestDoc.data().code;
+
+      if (serverCode !== code) {
+        toast({ variant: "destructive", title: "Sequence Mismatch", description: "The authorization key is incorrect." });
+        setLoading(false);
+        return;
+      }
 
       // Mark it as used
       await updateDoc(doc(db, "verifications", latestDoc.id), {
         status: "used"
       });
 
-      toast({ title: "Identity Confirmed", description: "Welcome to SkyPass terminal." });
+      toast({ title: "Identity Confirmed", description: "Gateway open. Welcome to SkyPass." });
       router.push("/studio");
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Protocol Failure",
-        description: "Verification system link failure. Please try again.",
+        description: "Failed to verify sequence with security server.",
       });
       setLoading(false);
     }
@@ -81,13 +87,13 @@ function VerifyAccountContent() {
       });
 
       toast({
-        title: "Sequence Dispatched",
-        description: "A new 6-digit code has been sent to your inbox.",
+        title: "New Sequence Sent",
+        description: "Check your terminal (email) for the 6-digit key.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Dispatch Failure",
+        title: "Dispatch Error",
         description: "Could not send a new verification code.",
       });
     } finally {
@@ -97,33 +103,33 @@ function VerifyAccountContent() {
 
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
-      <div className="max-w-md w-full space-y-8">
+      <div className="max-w-md w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="text-center space-y-2">
-          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-xs font-headline uppercase">Abort & Login</span>
+          <Link href="/login" className="flex items-center gap-2 text-muted-foreground hover:text-primary mb-6 w-fit mx-auto transition-colors group">
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Abort Sync</span>
           </Link>
-          <div className="inline-flex p-3 bg-accent/10 rounded-2xl mb-2">
-            <ShieldCheck className="w-6 h-6 text-accent" />
+          <div className="inline-flex p-4 bg-primary/10 rounded-[2rem] mb-2 ring-1 ring-primary/20">
+            <ShieldCheck className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-3xl font-bold font-headline text-white">Verify Identity</h1>
-          <p className="text-muted-foreground font-body text-sm px-8">
-            Enter sequence for <span className="text-white font-bold">{email}</span>
+          <h1 className="text-4xl font-black font-headline text-white tracking-tighter">Verify Identity</h1>
+          <p className="text-muted-foreground font-body text-xs px-8 uppercase tracking-widest leading-relaxed">
+            Enter the authorization key dispatched to <br/><span className="text-white font-black">{email}</span>
           </p>
         </div>
 
-        <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
+        <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-[2.5rem] shadow-2xl space-y-6 border-white/5">
           <div className="space-y-2">
-            <Label htmlFor="code" className="text-muted-foreground text-xs uppercase tracking-widest text-white/70">6-Digit Sequence</Label>
+            <Label htmlFor="code" className="text-muted-foreground text-[10px] uppercase tracking-[0.4em] text-white/40 px-1">Authorization Sequence</Label>
             <Input 
               id="code"
               type="text"
               inputMode="numeric"
               pattern="[0-9]*"
-              placeholder="000000"
+              placeholder="000 000"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              className="h-12 bg-background/50 border-border focus:ring-primary text-center text-xl font-black tracking-[0.5em]"
+              className="h-16 bg-black/20 border-white/10 focus:ring-primary text-center text-3xl font-black tracking-[0.8em] rounded-2xl"
               required
               autoFocus
               autoComplete="off"
@@ -134,12 +140,12 @@ function VerifyAccountContent() {
             <Button 
               type="submit"
               disabled={loading || code.length !== 6}
-              className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95"
             >
               {loading ? (
                 <div className="flex items-center gap-2">
                   <Loader2 className="animate-spin w-4 h-4" />
-                  <span>Authorizing...</span>
+                  <span>Verifying...</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
@@ -154,19 +160,19 @@ function VerifyAccountContent() {
               variant="ghost"
               disabled={resending}
               onClick={handleResend}
-              className="w-full h-10 text-xs uppercase tracking-widest font-bold text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all"
+              className="w-full h-10 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground hover:text-white transition-colors"
             >
               {resending ? (
                 <Loader2 className="animate-spin w-3 h-3 mr-2" />
               ) : (
                 <RefreshCw className="w-3 h-3 mr-2" />
               )}
-              Resend Code
+              Resend Sequence
             </Button>
           </div>
           
-          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-2">
-            Numeric Authentication
+          <p className="text-center text-[8px] text-muted-foreground uppercase tracking-[0.4em] font-black pt-4 border-t border-white/5">
+            Encrypted Authentication Link
           </p>
         </form>
       </div>
