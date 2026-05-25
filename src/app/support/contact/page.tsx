@@ -51,7 +51,7 @@ export default function ContactSupportPage() {
       const result = await automatedSupportFix({
         supportType: formData.supportType,
         description: formData.description,
-        isDashboardOnline: true // Logic can be enhanced to check actual connectivity
+        isDashboardOnline: true 
       });
 
       setFixResult(result);
@@ -108,7 +108,7 @@ export default function ContactSupportPage() {
               <ul className="space-y-2">
                 {fixResult.commandsRun.map((c, i) => (
                   <li key={i} className="text-[11px] text-accent/80 font-mono bg-white/5 px-2 py-1 rounded">
-                    > {c}
+                    {'>'} {c}
                   </li>
                 ))}
               </ul>
