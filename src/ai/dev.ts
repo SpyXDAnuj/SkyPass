@@ -8,3 +8,4 @@ import '@/ai/flows/send-verification-code.ts';
 import '@/ai/flows/send-reset-code.ts';
 import '@/ai/flows/send-support-email.ts';
 import '@/ai/flows/handle-support-reply.ts';
+import '@/ai/flows/automated-support-fix.ts';

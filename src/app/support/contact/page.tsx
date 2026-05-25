@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -13,14 +12,19 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Loader2, Send } from "lucide-react";
+import { ArrowLeft, Loader2, Send, Cpu, ShieldCheck, Zap, AlertTriangle, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { sendSupportEmail } from "@/ai/flows/send-support-email";
+import { automatedSupportFix, type AutomatedSupportFixOutput } from "@/ai/flows/automated-support-fix";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function ContactSupportPage() {
   const [loading, setLoading] = useState(false);
+  const [fixing, setFixing] = useState(false);
+  const [fixResult, setFixResult] = useState<AutomatedSupportFixOutput | null>(null);
+  
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -39,15 +43,23 @@ export default function ContactSupportPage() {
 
     setLoading(true);
     try {
-      const result = await sendSupportEmail(formData);
+      // 1. Send the standard notification
+      await sendSupportEmail(formData);
       
-      if (!result.success) throw new Error(result.message);
-
-      toast({
-        title: "Message Dispatched",
-        description: "Your report has been sent to SkyPass Support.",
+      // 2. Trigger AI Automated Repair
+      setFixing(true);
+      const result = await automatedSupportFix({
+        supportType: formData.supportType,
+        description: formData.description,
+        isDashboardOnline: true // Logic can be enhanced to check actual connectivity
       });
-      router.push("/support");
+
+      setFixResult(result);
+      
+      toast({
+        title: "Link Established",
+        description: "AI Diagnostic protocol initiated.",
+      });
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -56,8 +68,68 @@ export default function ContactSupportPage() {
       });
     } finally {
       setLoading(false);
+      setTimeout(() => setFixing(false), 2000); // Visual delay for effect
     }
   };
+
+  if (fixResult) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 selection:bg-primary/30">
+        <div className="max-w-2xl w-full space-y-8 animate-in fade-in zoom-in duration-700">
+          <div className="text-center space-y-4">
+            <div className={cn(
+              "inline-flex p-4 rounded-full mb-2",
+              fixResult.resolutionStatus === 'manual-intervention-required' ? "bg-amber-500/10 text-amber-500" : "bg-green-500/10 text-green-500"
+            )}>
+              {fixResult.resolutionStatus === 'resolved' ? <CheckCircle2 className="w-12 h-12" /> : <AlertTriangle className="w-12 h-12" />}
+            </div>
+            <h1 className="text-4xl font-black font-headline tracking-tighter text-white">Diagnostic Summary</h1>
+            <p className="text-muted-foreground uppercase tracking-widest text-[10px] font-bold">Status: {fixResult.resolutionStatus}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="glass-morphism p-6 rounded-[2rem] border-white/5 space-y-4">
+              <h3 className="text-xs uppercase font-black tracking-widest text-primary flex items-center gap-2">
+                <Cpu className="w-4 h-4" /> Telemetry Log
+              </h3>
+              <ul className="space-y-2">
+                {fixResult.diagnostics.map((d, i) => (
+                  <li key={i} className="text-[11px] text-muted-foreground border-l border-white/10 pl-3 py-1 font-mono">
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="glass-morphism p-6 rounded-[2rem] border-white/5 space-y-4">
+              <h3 className="text-xs uppercase font-black tracking-widest text-accent flex items-center gap-2">
+                <Zap className="w-4 h-4" /> Commands Run
+              </h3>
+              <ul className="space-y-2">
+                {fixResult.commandsRun.map((c, i) => (
+                  <li key={i} className="text-[11px] text-accent/80 font-mono bg-white/5 px-2 py-1 rounded">
+                    > {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="glass-morphism p-8 rounded-[2rem] border-white/5 text-center">
+            <p className="text-sm font-body text-white leading-relaxed mb-8 italic">
+              "{fixResult.summary}"
+            </p>
+            <Button 
+              onClick={() => router.push("/studio")}
+              className="w-full h-14 bg-primary text-white font-headline font-black rounded-2xl shadow-xl shadow-primary/20"
+            >
+              Enter Terminal
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 selection:bg-primary/30">
@@ -71,7 +143,18 @@ export default function ContactSupportPage() {
           <p className="text-muted-foreground font-body text-sm">Initialize a secure link with SkyPass support.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-[2rem] shadow-2xl space-y-6">
+        <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-[2rem] shadow-2xl space-y-6 relative overflow-hidden">
+          {fixing && (
+            <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center text-center p-8 animate-in fade-in duration-300">
+              <div className="relative mb-6">
+                <Loader2 className="w-20 h-20 text-primary animate-spin" />
+                <ShieldCheck className="absolute inset-0 m-auto w-8 h-8 text-primary/40" />
+              </div>
+              <p className="text-primary font-black uppercase tracking-[0.4em] text-xs animate-pulse">Running Diagnostic Protocols</p>
+              <p className="text-muted-foreground text-[10px] mt-2 uppercase tracking-widest">AI Agent is analyzing terminal telemetry...</p>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstName" className="text-[10px] uppercase tracking-widest text-muted-foreground">First Name</Label>
@@ -136,8 +219,8 @@ export default function ContactSupportPage() {
 
           <Button 
             type="submit" 
-            disabled={loading}
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-2xl shadow-lg transition-all"
+            disabled={loading || fixing}
+            className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline font-black rounded-2xl shadow-lg transition-all"
           >
             {loading ? (
               <div className="flex items-center gap-2">
@@ -147,7 +230,7 @@ export default function ContactSupportPage() {
             ) : (
               <div className="flex items-center gap-2">
                 <Send className="w-4 h-4" />
-                <span>Sent the Support</span>
+                <span>Initialize AI Repair</span>
               </div>
             )}
           </Button>
