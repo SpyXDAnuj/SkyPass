@@ -48,6 +48,27 @@
         "status": { "type": "string", "enum": ["active", "used"] },
         "createdAt": { "type": "string", "format": "date-time" }
       }
+    },
+    "SupportConversation": {
+      "title": "Support Conversation",
+      "description": "Tracks AI-driven support interactions.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string", "enum": ["user", "ai"] },
+              "content": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "status": { "type": "string", "enum": ["open", "closed"] }
+      }
     }
   },
   "auth": {
@@ -65,6 +86,10 @@
     "/verifications/{verifyId}": {
       "schema": "VerificationCode",
       "description": "Tracking for 6-digit verification codes"
+    },
+    "/support_conversations/{convId}": {
+      "schema": "SupportConversation",
+      "description": "AI Support tracking"
     }
   }
 }
