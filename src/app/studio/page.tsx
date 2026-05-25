@@ -30,8 +30,7 @@ import {
   Crosshair,
   Menu,
   Settings,
-  X,
-  ShieldHalf
+  X
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,8 +64,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const ADMIN_EMAIL = "anujkapadi909@gmail.com";
-
 export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
   const router = useRouter();
@@ -81,8 +78,6 @@ export default function StudioPage() {
   // Menu Pop-up States
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
-
-  const isAdmin = user?.email === ADMIN_EMAIL;
 
   const userDocRef = useMemo(() => {
     if (!db || !user) return null;
@@ -213,18 +208,6 @@ export default function StudioPage() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-
-      {/* Admin Panel Link (Top Right) */}
-      {isAdmin && (
-        <div className="absolute top-6 right-6 z-50">
-          <Link href="/admin">
-            <Button className="h-12 bg-primary/20 hover:bg-primary/30 border border-primary/40 rounded-2xl glass-morphism text-primary flex items-center gap-3 px-6 shadow-lg shadow-primary/20 transition-all group">
-              <ShieldHalf className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-              <span className="font-headline font-black text-xs uppercase tracking-widest">Admin Panel</span>
-            </Button>
-          </Link>
-        </div>
-      )}
 
       <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
         <div className="flex items-center gap-4 mb-16">

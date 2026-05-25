@@ -3,7 +3,6 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
-import { IPGuard } from "@/components/IPGuard";
 
 export const metadata: Metadata = {
   title: 'SkyPass | Intelligent Weather Authentication',
@@ -24,10 +23,8 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased selection:bg-accent/30">
         <FirebaseClientProvider>
-          <IPGuard>
-            {children}
-            <Toaster />
-          </IPGuard>
+          {children}
+          <Toaster />
         </FirebaseClientProvider>
       </body>
     </html>
