@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -126,7 +127,7 @@ export default function ContactSupportPage() {
             <Label htmlFor="desc" className="text-[10px] uppercase tracking-widest text-muted-foreground">Technical Description</Label>
             <Textarea 
               id="desc" 
-              placeholder="Describe the anomaly..."
+              placeholder="Describe the problem"
               className="min-h-[100px] bg-black/20 border-white/10 focus:ring-primary rounded-xl"
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
