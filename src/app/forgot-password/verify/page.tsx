@@ -1,13 +1,13 @@
-
 "use client";
 
-import { useState, useEffect, Suspense, useRef } from "react";
+import { useState, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { ShieldCheck, Loader2, Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
 import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 function VerifyContent() {
   const [code, setCode] = useState("");
@@ -18,8 +18,12 @@ function VerifyContent() {
   const db = useFirestore();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleVerify = async (finalCode: string) => {
-    if (finalCode.length !== 5) return;
+  const handleVerify = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (code.length !== 5) {
+      toast({ variant: "destructive", title: "Incomplete Sequence", description: "Please enter the full 5-character sequence." });
+      return;
+    }
 
     setLoading(true);
     try {
@@ -33,7 +37,7 @@ function VerifyContent() {
 
       const querySnapshot = await getDocs(q);
       
-      if (querySnapshot.empty || querySnapshot.docs[0].data().code !== finalCode.toUpperCase()) {
+      if (querySnapshot.empty || querySnapshot.docs[0].data().code !== code.toUpperCase()) {
         toast({ variant: "destructive", title: "Incorrect Sequence", description: "The authorization key does not match." });
         setLoading(false);
         return;
@@ -55,12 +59,6 @@ function VerifyContent() {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    if (code.length === 5 && !loading) {
-      handleVerify(code);
-    }
-  }, [code]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 5);
@@ -111,14 +109,25 @@ function VerifyContent() {
             disabled={loading}
           />
 
-          {loading && (
-            <div className="flex items-center justify-center gap-2 py-2">
-              <Loader2 className="animate-spin w-4 h-4 text-accent" />
-              <span className="text-[10px] uppercase tracking-[0.2em] font-black text-accent">Synchronizing...</span>
-            </div>
-          )}
+          <Button 
+            onClick={handleVerify}
+            disabled={loading || code.length !== 5}
+            className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
+          >
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="animate-spin w-4 h-4" />
+                <span>Synchronizing...</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Send className="w-4 h-4" />
+                <span>Verify Sequence</span>
+              </div>
+            )}
+          </Button>
           
-          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-4">
+          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-2">
             Alphanumeric Authentication
           </p>
         </div>

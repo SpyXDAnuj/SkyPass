@@ -1,14 +1,14 @@
-
 "use client";
 
-import { useState, useEffect, Suspense, useRef } from "react";
+import { useState, Suspense, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
+import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
 import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 function VerifyAccountContent() {
   const [code, setCode] = useState("");
@@ -19,8 +19,12 @@ function VerifyAccountContent() {
   const db = useFirestore();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleVerify = async (finalCode: string) => {
-    if (finalCode.length !== 6) return;
+  const handleVerify = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (code.length !== 6) {
+      toast({ variant: "destructive", title: "Incomplete Sequence", description: "Please enter the full 6-character sequence." });
+      return;
+    }
 
     setLoading(true);
     try {
@@ -42,7 +46,7 @@ function VerifyAccountContent() {
 
       // Quick validation
       const verifyDoc = querySnapshot.docs[0];
-      if (verifyDoc.data().code !== finalCode.toUpperCase()) {
+      if (verifyDoc.data().code !== code.toUpperCase()) {
         toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match." });
         setLoading(false);
         return;
@@ -65,13 +69,6 @@ function VerifyAccountContent() {
     }
   };
 
-  useEffect(() => {
-    if (code.length === 6 && !loading) {
-      handleVerify(code);
-    }
-  }, [code]);
-
-  // Handle manual focus and pasting
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6);
     setCode(val);
@@ -125,14 +122,25 @@ function VerifyAccountContent() {
             disabled={loading}
           />
 
-          {loading && (
-            <div className="flex items-center justify-center gap-2 py-2 animate-in fade-in duration-300">
-              <Loader2 className="animate-spin w-4 h-4 text-accent" />
-              <span className="text-[10px] uppercase tracking-[0.2em] font-black text-accent">Authorizing...</span>
-            </div>
-          )}
+          <Button 
+            onClick={handleVerify}
+            disabled={loading || code.length !== 6}
+            className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
+          >
+            {loading ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="animate-spin w-4 h-4" />
+                <span>Authorizing...</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Send className="w-4 h-4" />
+                <span>Verify Identity</span>
+              </div>
+            )}
+          </Button>
           
-          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-4">
+          <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-2">
             Type or Paste Sequence
           </p>
         </div>
