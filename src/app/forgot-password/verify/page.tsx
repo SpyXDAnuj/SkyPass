@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, Send, RefreshCw, ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,30 +31,26 @@ function VerifyContent() {
 
     setLoading(true);
     try {
+      // Optimized query: Search directly for the email + code combination
       const q = query(
         collection(db, "passwordResets"),
         where("email", "==", email),
+        where("code", "==", code),
         where("status", "==", "active"),
-        orderBy("createdAt", "desc")
+        limit(1)
       );
 
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
-        toast({ variant: "destructive", title: "Incorrect Sequence", description: "No active reset sequence found." });
+        toast({ variant: "destructive", title: "Incorrect Sequence", description: "The authorization key is incorrect or has expired." });
         setLoading(false);
         return;
       }
 
-      // Check the latest one
       const latestDoc = querySnapshot.docs[0];
-      if (latestDoc.data().code !== code) {
-        toast({ variant: "destructive", title: "Incorrect Sequence", description: "The authorization key does not match." });
-        setLoading(false);
-        return;
-      }
-
       const resetDocId = latestDoc.id;
+      
       await updateDoc(doc(db, "passwordResets", resetDocId), {
         status: "used"
       });

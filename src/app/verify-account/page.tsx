@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, ArrowLeft, Send, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,29 +31,24 @@ function VerifyAccountContent() {
 
     setLoading(true);
     try {
-      // Find the most recent active verification code for this email
+      // Optimized query: Search directly for the email + code combination to avoid index requirements
       const q = query(
         collection(db, "verifications"),
         where("email", "==", email),
+        where("code", "==", code),
         where("status", "==", "active"),
-        orderBy("createdAt", "desc")
+        limit(1)
       );
 
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
-        toast({ variant: "destructive", title: "Access Denied", description: "No active verification sequence found." });
+        toast({ variant: "destructive", title: "Access Denied", description: "The sequence does not match our records or has expired." });
         setLoading(false);
         return;
       }
 
-      // Check the latest one
       const latestDoc = querySnapshot.docs[0];
-      if (latestDoc.data().code !== code) {
-        toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match our records." });
-        setLoading(false);
-        return;
-      }
 
       // Mark it as used
       await updateDoc(doc(db, "verifications", latestDoc.id), {
