@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck, Loader2, ArrowLeft, Send, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, addDoc, serverTimestamp, limit, orderBy } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, addDoc, serverTimestamp } from "firebase/firestore";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,13 +30,11 @@ function VerifyAccountContent() {
 
     setLoading(true);
     try {
-      // Find the most recent active verification code for this email
+      // Simplified query to avoid composite index requirements
       const q = query(
         collection(db, "verifications"),
         where("email", "==", email),
-        where("status", "==", "active"),
-        orderBy("createdAt", "desc"),
-        limit(1)
+        where("status", "==", "active")
       );
 
       const querySnapshot = await getDocs(q);
@@ -47,7 +45,14 @@ function VerifyAccountContent() {
         return;
       }
 
-      const latestDoc = querySnapshot.docs[0];
+      // Find the most recent code in memory to avoid "Protocol Failure" (missing index error)
+      const sortedDocs = querySnapshot.docs.sort((a, b) => {
+        const timeA = a.data().createdAt?.toMillis?.() || 0;
+        const timeB = b.data().createdAt?.toMillis?.() || 0;
+        return timeB - timeA;
+      });
+
+      const latestDoc = sortedDocs[0];
       const serverCode = latestDoc.data().code;
 
       if (serverCode !== code) {
@@ -64,6 +69,7 @@ function VerifyAccountContent() {
       toast({ title: "Identity Confirmed", description: "Gateway open. Welcome to SkyPass." });
       router.push("/studio");
     } catch (error: any) {
+      console.error("Verification error:", error);
       toast({
         variant: "destructive",
         title: "Protocol Failure",

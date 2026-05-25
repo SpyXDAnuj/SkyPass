@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
-import { useRouter } from "next/navigation";
+import { useRouter } from "navigation";
 import { useEffect, useMemo, useState } from "react";
 import { 
   Cloud, 
@@ -105,7 +105,7 @@ export default function StudioPage() {
         setConnectionProgress(10);
         setConnectionStatus("Scanning Network Interface...");
 
-        // 1. Get User IP
+        // 1. Get User IP (Network Access Key)
         let ip = "Unknown";
         let cityHint = "Unknown";
         try {
@@ -120,9 +120,9 @@ export default function StudioPage() {
           console.warn("IP tracking failed:", e);
         }
 
-        await new Promise(r => setTimeout(r, 800)); // Simulated limited time connection
+        await new Promise(r => setTimeout(r, 800));
         setConnectionProgress(50);
-        setConnectionStatus("Locating Nearest Atmospheric Station...");
+        setConnectionStatus("Locating Nearest Atmospheric Node...");
 
         // 2. Get Weather & Station Data
         const report = await getWeatherReport({ 
@@ -132,7 +132,7 @@ export default function StudioPage() {
         });
         
         setConnectionProgress(80);
-        setConnectionStatus(`Syncing with ${report.stationName}...`);
+        setConnectionStatus(`Syncing with Node: ${report.stationIp}...`);
         await new Promise(r => setTimeout(r, 600));
 
         setWeatherData(report);
@@ -290,7 +290,7 @@ export default function StudioPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge variant="outline" className="px-3 py-1 border-primary/30 text-primary bg-primary/5 rounded-full flex items-center gap-2">
                     <ShieldCheck className="w-3 h-3" />
-                    <span className="text-[9px] uppercase tracking-[0.2em] font-black">Secure Link: {userIp}</span>
+                    <span className="text-[9px] uppercase tracking-[0.2em] font-black">Link Key: {userIp}</span>
                   </Badge>
                   <Badge variant="outline" className="px-3 py-1 border-accent/30 text-accent bg-accent/5 rounded-full flex items-center gap-2">
                     <Wifi className="w-3 h-3" />
@@ -302,7 +302,7 @@ export default function StudioPage() {
                     {weatherData?.locationName}
                   </h1>
                   <p className="text-muted-foreground font-body text-lg max-w-xl">
-                    Telemetry connected via <span className="text-white font-bold">{weatherData?.stationName}</span>.
+                    Telemetry synced with node <span className="text-white font-bold">{weatherData?.stationName}</span>.
                   </p>
                 </div>
               </div>
