@@ -5,8 +5,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // User Profile Rules
     match /users/{userId} {
-      // Allow public read (get/list) so the login terminal can verify email existence
-      // and check for tempPasswordOverride before full authentication.
+      // Allow public read (get/list) so the login can verify email existence
       allow read: if true;
       allow create: if request.auth != null && request.auth.uid == userId;
       allow update: if (request.auth != null && request.auth.uid == userId);
@@ -33,6 +32,12 @@ service cloud.firestore {
     // Support Conversation Rules
     match /support_conversations/{convId} {
       allow read, write: if true;
+    }
+    
+    // Banned IP Rules (Admin Only - but dev admin is removed per request)
+    match /banned_ips/{banId} {
+      allow read: if true;
+      allow write: if false; 
     }
   }
 }

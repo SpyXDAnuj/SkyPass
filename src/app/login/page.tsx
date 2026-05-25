@@ -93,13 +93,13 @@ export default function LoginPage() {
     <div className="relative min-h-screen bg-background flex items-center justify-center px-6">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold font-headline text-white tracking-tight">Terminal Login</h1>
+          <h1 className="text-5xl font-black font-headline text-white tracking-tighter">SkyPass</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Terminal ID (Email)</Label>
+              <Label htmlFor="email" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Email</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input 
@@ -115,12 +115,12 @@ export default function LoginPage() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="pass" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Access Key (Password)</Label>
+                <Label htmlFor="pass" className="text-muted-foreground font-body text-xs uppercase tracking-widest text-white/70">Password</Label>
                 <Link 
                   href="/forgot-password"
                   className="text-xs text-primary hover:text-primary/80 transition-colors font-body underline underline-offset-4"
                 >
-                  Forgot Key?
+                  Forgot Password?
                 </Link>
               </div>
               <div className="relative">
@@ -146,9 +146,9 @@ export default function LoginPage() {
             {loading ? (
               <div className="flex items-center gap-2">
                 <Loader2 className="animate-spin w-4 h-4" />
-                <span>Synchronizing...</span>
+                <span>Logging in...</span>
               </div>
-            ) : "Establish Link"}
+            ) : "Login"}
           </Button>
 
           <div className="relative">

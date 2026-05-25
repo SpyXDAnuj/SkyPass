@@ -58,8 +58,6 @@ export default function RegisterPage() {
         createdAt: serverTimestamp()
       });
 
-      // DO NOT signOut here to maintain the session
-      
       toast({
         title: "Registration Success",
         description: "6-digit code sent. Please verify your identity.",
@@ -85,13 +83,13 @@ export default function RegisterPage() {
             <ArrowLeft className="w-4 h-4" />
             <span className="text-xs font-headline uppercase">Back to Login</span>
           </Link>
-          <h1 className="text-3xl font-bold font-headline">Register</h1>
+          <h1 className="text-4xl font-black font-headline text-white tracking-tighter">Register</h1>
         </div>
 
         <form onSubmit={handleRegister} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">First Name</Label>
+              <Label htmlFor="firstName" className="text-muted-foreground text-xs uppercase tracking-widest">First Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input 
@@ -104,7 +102,7 @@ export default function RegisterPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name</Label>
+              <Label htmlFor="lastName" className="text-muted-foreground text-xs uppercase tracking-widest">Last Name</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input 
@@ -119,7 +117,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-muted-foreground text-xs uppercase tracking-widest">Email</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input 
@@ -134,7 +132,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password" className="text-muted-foreground text-xs uppercase tracking-widest">Password</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input 
@@ -151,7 +149,7 @@ export default function RegisterPage() {
           <Button 
             type="submit" 
             disabled={loading}
-            className="w-full h-12 bg-primary text-white font-headline rounded-xl"
+            className="w-full h-12 bg-primary text-white font-headline rounded-xl hover:bg-primary/90 transition-all"
           >
             {loading ? (
               <div className="flex items-center gap-2">
