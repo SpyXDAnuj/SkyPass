@@ -3,7 +3,7 @@
 /**
  * @fileOverview A high-speed Genkit flow for custom password reset code generation and delivery.
  * 
- * - sendResetCode - Generates a 5-char alphanumeric code and handles the delivery logic.
+ * - sendResetCode - Generates a 5-digit numeric code and handles the delivery logic.
  */
 
 import { ai } from '@/ai/genkit';
@@ -33,8 +33,8 @@ const sendResetCodeFlow = ai.defineFlow(
     outputSchema: SendResetCodeOutputSchema,
   },
   async (input) => {
-    // Generate 5-character alphanumeric code
-    const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    // Generate 5-digit numeric code
+    const charset = "0123456789";
     let code = "";
     for (let i = 0; i < 5; i++) {
       code += charset.charAt(Math.floor(Math.random() * charset.length));

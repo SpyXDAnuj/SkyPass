@@ -1,9 +1,9 @@
 
 'use server';
 /**
- * @fileOverview A high-speed Genkit flow for 6-character alphanumeric verification code generation and delivery.
+ * @fileOverview A high-speed Genkit flow for 6-digit numeric verification code generation and delivery.
  * 
- * - sendVerificationCode - Generates a 6-char alphanumeric code and handles the delivery logic.
+ * - sendVerificationCode - Generates a 6-digit numeric code and handles the delivery logic.
  */
 
 import { ai } from '@/ai/genkit';
@@ -33,8 +33,8 @@ const sendVerificationCodeFlow = ai.defineFlow(
     outputSchema: SendVerificationCodeOutputSchema,
   },
   async (input) => {
-    // Generate 6-character alphanumeric code
-    const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    // Generate 6-digit numeric code
+    const charset = "0123456789";
     let code = "";
     for (let i = 0; i < 6; i++) {
       code += charset.charAt(Math.floor(Math.random() * charset.length));

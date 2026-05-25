@@ -1,19 +1,22 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck, Loader2, ArrowLeft, Send } from "lucide-react";
+import { ShieldCheck, Loader2, ArrowLeft, Send, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from "@/firebase";
-import { query, collection, where, getDocs, updateDoc, doc, limit } from "firebase/firestore";
+import { query, collection, where, getDocs, updateDoc, doc, limit, addDoc, serverTimestamp } from "firebase/firestore";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { sendVerificationCode } from "@/ai/flows/send-verification-code";
 
 function VerifyAccountContent() {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = searchParams.get("email") || "";
@@ -22,7 +25,7 @@ function VerifyAccountContent() {
   const handleVerify = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (code.length !== 6) {
-      toast({ variant: "destructive", title: "Incomplete Sequence", description: "Please enter the full 6-character sequence." });
+      toast({ variant: "destructive", title: "Incomplete Sequence", description: "Please enter the full 6-digit sequence." });
       return;
     }
 
@@ -44,7 +47,7 @@ function VerifyAccountContent() {
       }
 
       const verifyDoc = querySnapshot.docs[0];
-      if (verifyDoc.data().code !== code.toUpperCase()) {
+      if (verifyDoc.data().code !== code) {
         toast({ variant: "destructive", title: "Incorrect Code", description: "The sequence does not match." });
         setLoading(false);
         return;
@@ -63,6 +66,34 @@ function VerifyAccountContent() {
         description: "Verification system offline.",
       });
       setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const result = await sendVerificationCode({ email });
+      if (!result.success) throw new Error("Dispatch failure");
+
+      await addDoc(collection(db, "verifications"), {
+        email: email,
+        code: result.code,
+        status: "active",
+        createdAt: serverTimestamp()
+      });
+
+      toast({
+        title: "Sequence Dispatched",
+        description: "A new 6-digit code has been sent to your inbox.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Dispatch Failure",
+        description: "Could not send a new verification code.",
+      });
+    } finally {
+      setResending(false);
     }
   };
 
@@ -85,13 +116,15 @@ function VerifyAccountContent() {
 
         <form onSubmit={handleVerify} className="glass-morphism p-8 rounded-2xl shadow-2xl space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="code" className="text-muted-foreground text-xs uppercase tracking-widest text-white/70">6-Character Sequence</Label>
+            <Label htmlFor="code" className="text-muted-foreground text-xs uppercase tracking-widest text-white/70">6-Digit Sequence</Label>
             <Input 
               id="code"
               type="text"
-              placeholder="Enter alphanumeric code"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              placeholder="000000"
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               className="h-12 bg-background/50 border-border focus:ring-primary text-center text-xl font-black tracking-[0.5em]"
               required
               autoFocus
@@ -99,26 +132,43 @@ function VerifyAccountContent() {
             />
           </div>
 
-          <Button 
-            type="submit"
-            disabled={loading || code.length !== 6}
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
-          >
-            {loading ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="animate-spin w-4 h-4" />
-                <span>Authorizing...</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Send className="w-4 h-4" />
-                <span>Verify Identity</span>
-              </div>
-            )}
-          </Button>
+          <div className="space-y-3">
+            <Button 
+              type="submit"
+              disabled={loading || code.length !== 6}
+              className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-xl shadow-lg transition-all"
+            >
+              {loading ? (
+                <div className="flex items-center gap-2">
+                  <Loader2 className="animate-spin w-4 h-4" />
+                  <span>Authorizing...</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Send className="w-4 h-4" />
+                  <span>Verify Identity</span>
+                </div>
+              )}
+            </Button>
+            
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={resending}
+              onClick={handleResend}
+              className="w-full h-10 text-xs uppercase tracking-widest font-bold text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all"
+            >
+              {resending ? (
+                <Loader2 className="animate-spin w-3 h-3 mr-2" />
+              ) : (
+                <RefreshCw className="w-3 h-3 mr-2" />
+              )}
+              Resend Code
+            </Button>
+          </div>
           
           <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold pt-2">
-            Alphanumeric Authentication
+            Numeric Authentication
           </p>
         </form>
       </div>
