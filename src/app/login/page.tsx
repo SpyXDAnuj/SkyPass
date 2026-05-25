@@ -1,4 +1,3 @@
-
 "use client";
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -171,10 +170,12 @@ export default function LoginPage() {
           <div className="pt-2">
             <Link 
               href="/support" 
-              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground hover:text-primary transition-colors group"
+              className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground transition-colors group"
             >
               <HelpCircle className="w-3 h-3 group-hover:scale-110 transition-transform" />
-              Need Help ? Support
+              <span>
+                Need Help ? <span className="text-primary hover:text-primary/80 transition-colors">Support</span>
+              </span>
             </Link>
           </div>
         </div>
