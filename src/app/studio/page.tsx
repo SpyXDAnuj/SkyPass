@@ -1,7 +1,7 @@
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
-import { useRouter } from "navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { 
   Cloud, 
