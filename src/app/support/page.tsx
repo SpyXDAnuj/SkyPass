@@ -2,11 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { ArrowLeft, Mail, AlertCircle } from "lucide-react";
+import { ArrowLeft, Mail, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 export default function SupportPage() {
+  const router = useRouter();
   const handleNotAvailable = (service: string) => {
     toast({
       variant: "destructive",
@@ -73,6 +75,19 @@ export default function SupportPage() {
                   <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Video Briefings</p>
                 </div>
               </button>
+
+              <button
+                onClick={() => router.push('/support/contact')}
+                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/40 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-black font-headline uppercase tracking-tight">Contact Using Email</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Secure Terminal Message</p>
+                </div>
+              </button>
             </div>
 
             <div className="relative py-4">
@@ -90,7 +105,7 @@ export default function SupportPage() {
                 href="mailto:support@skypass.security" 
                 className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-headline font-bold text-sm underline underline-offset-4"
               >
-                Contact with email
+                support@skypass.security
               </a>
             </div>
           </CardContent>
