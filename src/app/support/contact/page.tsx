@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -60,7 +61,7 @@ export default function ContactSupportPage() {
         ]
       });
 
-      // 3. Trigger AI Automated Repair (Only if it's a technical issue, otherwise just notify)
+      // 3. Trigger Logic based on type
       if (formData.supportType !== 'ask-question') {
         setFixing(true);
         const result = await automatedSupportFix({
@@ -72,9 +73,9 @@ export default function ContactSupportPage() {
       } else {
         toast({
           title: "Inquiry Dispatched",
-          description: "An agent will review your question shortly.",
+          description: "AI Support Node is now active. Check your terminal.",
         });
-        // Redirect to live terminal for the question
+        // Immediately bridge into the interactive AI chat for questions
         router.push(`/support/live?id=${convRef.id}`);
       }
       

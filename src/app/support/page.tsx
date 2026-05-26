@@ -1,53 +1,19 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { ArrowLeft, Mail, MessageSquare, Terminal, Loader2 } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
-import { useFirestore, useCollection } from "@/firebase";
-import { collection, query, where, orderBy, limit } from "firebase/firestore";
-import { useState, useMemo } from "react";
 
 export default function SupportPage() {
-  const router = useRouter();
-  const db = useFirestore();
-  const [emailForSearch, setEmailForSearch] = useState("");
-  const [searching, setSearching] = useState(false);
-
   const handleNotAvailable = (service: string) => {
     toast({
       variant: "destructive",
       title: "Service Offline",
       description: `${service} communication channel is not available at this time.`,
     });
-  };
-
-  const handleLocateConversation = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailForSearch.trim()) return;
-    
-    setSearching(true);
-    try {
-      // Find recent conversation for this email
-      const q = query(
-        collection(db, "support_conversations"),
-        where("email", "==", emailForSearch.trim()),
-        limit(1)
-      );
-      
-      const res = await (await import("firebase/firestore")).getDocs(q);
-      if (res.empty) {
-        toast({ variant: "destructive", title: "No Record Found", description: "No active support nodes found for this email." });
-      } else {
-        router.push(`/support/live?id=${res.docs[0].id}`);
-      }
-    } catch (err) {
-      toast({ variant: "destructive", title: "Protocol Error", description: "Failed to query the conversation database." });
-    } finally {
-      setSearching(false);
-    }
   };
 
   const DiscordIcon = () => (
@@ -108,26 +74,6 @@ export default function SupportPage() {
                   <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Video Briefings</p>
                 </div>
               </button>
-
-              <div className="pt-4 border-t border-white/5">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold mb-4 text-center">Live AI Support Thread</p>
-                <form onSubmit={handleLocateConversation} className="relative">
-                  <input 
-                    type="email" 
-                    placeholder="Enter your email to resume..."
-                    value={emailForSearch}
-                    onChange={(e) => setEmailForSearch(e.target.value)}
-                    className="w-full h-12 bg-black/20 border border-white/10 rounded-xl px-4 text-xs focus:ring-primary focus:outline-none transition-all"
-                  />
-                  <button 
-                    disabled={searching}
-                    type="submit" 
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-primary hover:text-white transition-colors"
-                  >
-                    {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Terminal className="w-4 h-4" />}
-                  </button>
-                </form>
-              </div>
             </div>
 
             <div className="relative py-4">
@@ -139,13 +85,14 @@ export default function SupportPage() {
               </div>
             </div>
 
-            <div className="text-center space-y-2">
+            <div className="text-center space-y-4">
               <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-bold">Standard Protocol</p>
               <Link 
                 href="/support/contact" 
-                className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-headline font-bold text-sm underline underline-offset-4"
+                className="w-full inline-flex items-center justify-center gap-3 h-12 bg-primary/10 hover:bg-primary/20 text-primary transition-all font-headline font-bold text-sm rounded-xl border border-primary/20"
               >
-                Contact using email
+                <Mail className="w-4 h-4" />
+                <span>Open Support Ticket</span>
               </Link>
             </div>
           </CardContent>
