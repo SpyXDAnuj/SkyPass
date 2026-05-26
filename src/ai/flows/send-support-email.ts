@@ -37,16 +37,17 @@ const sendSupportEmailFlow = ai.defineFlow(
   async (input) => {
     // AI Generates brief, easy content
     const { text: aiResponse } = await ai.generate({
-      prompt: `You are the SkyPass Support Dispatcher.
-      User ${input.firstName} submitted a report.
-      Type: ${input.supportType}
-      Details: "${input.description || 'No details provided'}"
+      prompt: `You are the SkyPass Support Dispatcher. 
+      Analyze the user's message: "${input.description || 'No details provided'}"
+      Support Type: ${input.supportType}
 
       CORE PROTOCOL:
-      1. CRITICAL: Be extremely concise. Use no more than 3 short lines.
-      2. Use "Easy Words" only. Explain like I'm a beginner.
-      3. If 'ask-question', answer directly. Otherwise, just confirm we are checking.
-      4. Avoid technical jargon. Keep the futuristic SkyPass tone but keep it very short.
+      1. CRITICAL: Use extremely simple English (easy words only). 
+      2. BE BRIEF: Maximum 3 short lines.
+      3. ANSWER DIRECTLY: If it's a question, answer it simply. If it's a report, tell them we are fixing it now.
+      4. DO NOT use technical words or jargon. 
+      
+      User name: ${input.firstName}
       `,
     });
 
@@ -71,7 +72,7 @@ const sendSupportEmailFlow = ai.defineFlow(
       await transporter.sendMail({
         from: '"SkyPass Support" <hakainshgames@gmail.com>',
         to: input.email,
-        subject: `[SkyPass Node] ${typeLabels[input.supportType]} Identified`,
+        subject: `[SkyPass Node] Support Update`,
         text: aiResponse,
         html: `
           <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background: #07090d; color: #ffffff; max-width: 600px; margin: auto; border: 1px solid #1a1f26; border-radius: 32px; box-shadow: 0 40px 100px rgba(0,0,0,0.8);">
@@ -92,7 +93,7 @@ const sendSupportEmailFlow = ai.defineFlow(
 
             <div style="padding: 20px; background: rgba(59, 130, 246, 0.05); border-radius: 16px; margin-bottom: 32px; text-align: center;">
               <p style="color: #52525b; font-size: 11px; line-height: 1.6; margin: 0;">
-                ${input.supportType === 'ask-question' ? 'Reply to this email if you need more simple help.' : 'Our AI is scanning your terminal now.'}
+                Reply if you need more simple help.
               </p>
             </div>
             

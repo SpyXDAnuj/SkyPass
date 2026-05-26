@@ -41,8 +41,9 @@ const handleSupportReplyFlow = ai.defineFlow(
       CONSTRAINTS:
       1. ONLY answer SkyPass related queries.
       2. CRITICAL: Be extremely brief. Maximum 2 short sentences.
-      3. Use "Easy Words" only. Avoid any technical complexity.
-      4. Be helpful but get straight to the point.
+      3. USE EASY WORDS: Use normal, simple English words that everyone understands.
+      4. DO NOT use technical words or jargon.
+      5. Answer the user's question directly.
       
       User Email: ${input.userEmail}
       `,
