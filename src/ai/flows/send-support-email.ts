@@ -1,8 +1,7 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow for sending support tickets via email with AI-generated responses.
- * Now uses "Easy Words" for better user comprehension.
+ * Updated for extreme brevity and simplified language.
  */
 
 import { ai } from '@/ai/genkit';
@@ -36,7 +35,7 @@ const sendSupportEmailFlow = ai.defineFlow(
     outputSchema: SendSupportEmailOutputSchema,
   },
   async (input) => {
-    // AI Generates context-aware content with "Easy Words" instruction
+    // AI Generates brief, easy content
     const { text: aiResponse } = await ai.generate({
       prompt: `You are the SkyPass Support Dispatcher.
       User ${input.firstName} submitted a report.
@@ -44,9 +43,10 @@ const sendSupportEmailFlow = ai.defineFlow(
       Details: "${input.description || 'No details provided'}"
 
       CORE PROTOCOL:
-      1. If the type is 'ask-question', provide a detailed, extremely helpful answer.
-      2. CRITICAL: Use "Easy Words". Avoid overly complex technical jargon. Explain things as if the user is a beginner, but keep the futuristic SkyPass brand voice.
-      3. For ALL OTHER TYPES (bug, glitch, etc.), generate a formal Ticket Receipt. Assure them that our "Repair AI" is scanning their terminal.
+      1. CRITICAL: Be extremely concise. Use no more than 3 short lines.
+      2. Use "Easy Words" only. Explain like I'm a beginner.
+      3. If 'ask-question', answer directly. Otherwise, just confirm we are checking.
+      4. Avoid technical jargon. Keep the futuristic SkyPass tone but keep it very short.
       `,
     });
 
@@ -80,21 +80,19 @@ const sendSupportEmailFlow = ai.defineFlow(
                 Support Link Established
               </div>
               <h1 style="color: #ffffff; margin-top: 24px; font-size: 32px; font-weight: 900; letter-spacing: -1px; margin-bottom: 0;">SkyPass</h1>
-              <p style="color: #71717a; font-size: 12px; margin-top: 8px; font-style: italic;">"Atmospheric Intelligence for Everyone"</p>
+              <p style="color: #71717a; font-size: 12px; margin-top: 8px; font-style: italic;">"Simple. Intelligent. Atmospheric."</p>
             </div>
             
             <p style="color: #a1a1aa; font-size: 16px; line-height: 1.6;">Hello <strong>${input.firstName}</strong>,</p>
             
             <div style="background: #0a0e14; border: 1px solid #1a1f26; padding: 32px; border-radius: 24px; margin: 32px 0; position: relative; overflow: hidden;">
                <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: #3b82f6;"></div>
-               <p style="color: #ffffff; font-size: 15px; line-height: 1.8; margin: 0;">
-                ${aiResponse}
-               </p>
+               <p style="color: #ffffff; font-size: 15px; line-height: 1.6; margin: 0; white-space: pre-wrap;">${aiResponse}</p>
             </div>
 
             <div style="padding: 20px; background: rgba(59, 130, 246, 0.05); border-radius: 16px; margin-bottom: 32px; text-align: center;">
-              <p style="color: #52525b; font-size: 12px; line-height: 1.6; margin: 0;">
-                ${input.supportType === 'ask-question' ? 'If you have more questions, simply reply to this email to continue the analysis.' : 'Our AI agents are now monitoring your terminal telemetry for any further anomalies.'}
+              <p style="color: #52525b; font-size: 11px; line-height: 1.6; margin: 0;">
+                ${input.supportType === 'ask-question' ? 'Reply to this email if you need more simple help.' : 'Our AI is scanning your terminal now.'}
               </p>
             </div>
             

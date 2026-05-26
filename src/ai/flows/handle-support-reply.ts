@@ -1,8 +1,7 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow that acts as the "Brain" for support replies.
- * Updated to use "Easy Words" and simplified explanations.
+ * Updated for extreme brevity and simplified language.
  */
 
 import { ai } from '@/ai/genkit';
@@ -37,13 +36,13 @@ const handleSupportReplyFlow = ai.defineFlow(
   async (input) => {
     const { output } = await ai.generate({
       prompt: `You are the SkyPass Support Intelligence. 
-      Analyze the following user message: "${input.userMessage}"
+      Analyze the message: "${input.userMessage}"
       
       CONSTRAINTS:
-      1. ONLY answer if the query is related to SkyPass, weather telemetry, satellite maps, login issues, or password resets.
-      2. CRITICAL: Use "Easy Words". Avoid heavy technical jargon. Explain how things work simply so anyone can understand.
-      3. Maintain a high-tech, futuristic "SkyPass" brand voice, but be very friendly and helpful.
-      4. If unrelated, politely explain that your sensors only track atmospheric data.
+      1. ONLY answer SkyPass related queries.
+      2. CRITICAL: Be extremely brief. Maximum 2 short sentences.
+      3. Use "Easy Words" only. Avoid any technical complexity.
+      4. Be helpful but get straight to the point.
       
       User Email: ${input.userEmail}
       `,
