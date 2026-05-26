@@ -27,6 +27,7 @@ export default function ContactSupportPage() {
   const [loading, setLoading] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [fixResult, setFixResult] = useState<AutomatedSupportFixOutput | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
   const db = useFirestore();
   
   const [formData, setFormData] = useState({
@@ -52,13 +53,13 @@ export default function ContactSupportPage() {
       
       // 2. Type-Specific Logic
       if (formData.supportType === 'ask-question') {
-        // Log the inquiry to Firestore for record-keeping
+        // Log the inquiry to Firestore
         await addDoc(collection(db, "support_conversations"), {
           email: formData.email,
           firstName: formData.firstName,
           lastName: formData.lastName,
           subject: `SkyPass Inquiry: ${formData.firstName}`,
-          status: 'closed', // Mark as handled since AI replied in email
+          status: 'closed',
           createdAt: serverTimestamp(),
           messages: [
             { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
@@ -67,12 +68,11 @@ export default function ContactSupportPage() {
         });
 
         toast({
-          title: "Inquiry Handled",
-          description: "SkyPass AI has analyzed your inquiry. Please check your email for the detailed response.",
+          title: "Inquiry Dispatched",
+          description: "Check your email for an easy-to-understand response from SkyPass AI.",
         });
         
-        // Return to support center instead of live chat
-        router.push("/support");
+        setIsSuccess(true);
       } else {
         // For Bugs, Glitches, etc. we run the automated repair agent
         setFixing(true);
@@ -93,10 +93,31 @@ export default function ContactSupportPage() {
     } finally {
       setLoading(false);
       if (formData.supportType !== 'ask-question') {
-        setTimeout(() => setFixing(false), 2000); // Visual delay for effect
+        setTimeout(() => setFixing(false), 2000);
       }
     }
   };
+
+  if (isSuccess) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
+        <div className="max-w-md w-full space-y-8 text-center animate-in fade-in zoom-in duration-500">
+          <div className="inline-flex p-6 bg-green-500/10 rounded-full text-green-500 mb-4 ring-1 ring-green-500/20">
+            <CheckCircle2 className="w-16 h-16" />
+          </div>
+          <h1 className="text-4xl font-black font-headline tracking-tighter text-white">Message Dispatched</h1>
+          <p className="text-muted-foreground font-body text-sm leading-relaxed">
+            SkyPass AI has analyzed your inquiry and sent an easy-to-understand explanation to <span className="text-white font-bold">{formData.email}</span>.
+          </p>
+          <div className="pt-8">
+            <Button onClick={() => router.push("/support")} className="w-full h-12 bg-primary text-white font-headline rounded-2xl">
+              Return to Support
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (fixResult) {
     return (

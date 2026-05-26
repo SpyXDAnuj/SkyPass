@@ -1,8 +1,8 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow that acts as the "Brain" for support replies.
- * 
- * - handleSupportReply - Analyzes a user reply and generates an answer if it's website-related.
+ * Updated to use "Easy Words" and simplified explanations.
  */
 
 import { ai } from '@/ai/genkit';
@@ -41,8 +41,9 @@ const handleSupportReplyFlow = ai.defineFlow(
       
       CONSTRAINTS:
       1. ONLY answer if the query is related to SkyPass, weather telemetry, satellite maps, login issues, or password resets.
-      2. If the user asks about anything else (e.g., cooking, unrelated politics, etc.), set isRelated to false and explain politely that your sensors are only calibrated for atmospheric data and SkyPass support.
-      3. Maintain a high-tech, futuristic "SkyPass" brand voice.
+      2. CRITICAL: Use "Easy Words". Avoid heavy technical jargon. Explain how things work simply so anyone can understand.
+      3. Maintain a high-tech, futuristic "SkyPass" brand voice, but be very friendly and helpful.
+      4. If unrelated, politely explain that your sensors only track atmospheric data.
       
       User Email: ${input.userEmail}
       `,
