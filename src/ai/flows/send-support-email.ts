@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A Genkit flow for sending support tickets via email with AI-generated responses.
@@ -34,12 +35,17 @@ const sendSupportEmailFlow = ai.defineFlow(
     outputSchema: SendSupportEmailOutputSchema,
   },
   async (input) => {
-    // AI Generates a unique, themed acknowledgment based on the report
+    // AI Generates context-aware content
     const { text: aiResponse } = await ai.generate({
-      prompt: `User ${input.firstName} reported a ${input.supportType} with description: "${input.description || 'No details provided'}". 
-      Generate a professional SkyPass support acknowledgment. 
-      If it's an 'ask-question' type, be helpful and informative. 
-      Otherwise, use terms like "Atmospheric Node", "Telemetry Sync", or "Station Agent" and assure them an AI agent is analyzing the coordinates of the error.`,
+      prompt: `You are the SkyPass Support Dispatcher.
+      User ${input.firstName} submitted a report.
+      Type: ${input.supportType}
+      Details: "${input.description || 'No details provided'}"
+
+      CORE PROTOCOL:
+      1. If the type is 'ask-question', provide a detailed, helpful, and technical answer to their query using a futuristic brand voice.
+      2. For ALL OTHER TYPES (bug, glitch, etc.), do NOT provide a direct answer. Instead, generate a formal Ticket Receipt. Assure them that a specialized Repair AI is currently analyzing their terminal's coordinates and telemetry. Use high-tech terms like "Atmospheric Node Sync" or "Satellite Packet Calibration".
+      `,
     });
 
     const transporter = nodemailer.createTransport({
@@ -80,7 +86,7 @@ const sendSupportEmailFlow = ai.defineFlow(
             </div>
             <div style="border-top: 1px solid #333; padding-top: 20px; text-align: center;">
               <p style="font-size: 11px; color: #71717a; margin: 0;">
-                Reply to this message via the SkyPass Live Terminal for AI-powered diagnostics.
+                ${input.supportType === 'ask-question' ? 'Reply to this message via the SkyPass Live Terminal for AI-powered diagnostics.' : 'Our specialized AI repair agents are now processing your request.'}
               </p>
             </div>
           </div>

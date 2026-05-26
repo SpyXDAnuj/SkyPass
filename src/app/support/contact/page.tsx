@@ -47,22 +47,31 @@ export default function ContactSupportPage() {
 
     setLoading(true);
     try {
-      // 1. Send the standard notification and get AI initial response
+      // 1. Send the standard notification (Ticket Dispatch)
       const emailResult = await sendSupportEmail(formData);
       
-      // 2. Log to Firestore for Live Conversation Tracking
-      const convRef = await addDoc(collection(db, "support_conversations"), {
-        email: formData.email,
-        subject: `Support: ${formData.supportType}`,
-        status: 'open',
-        messages: [
-          { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
-          { role: 'ai', content: emailResult.aiGeneratedResponse, timestamp: new Date().toISOString() }
-        ]
-      });
+      // 2. Type-Specific Logic
+      if (formData.supportType === 'ask-question') {
+        // ONLY for ask-question we start a conversation thread for "replies"
+        const convRef = await addDoc(collection(db, "support_conversations"), {
+          email: formData.email,
+          subject: `SkyPass Inquiry: ${formData.firstName}`,
+          status: 'open',
+          messages: [
+            { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
+            { role: 'ai', content: emailResult.aiGeneratedResponse, timestamp: new Date().toISOString() }
+          ]
+        });
 
-      // 3. Trigger Logic based on type
-      if (formData.supportType !== 'ask-question') {
+        toast({
+          title: "Inquiry Dispatched",
+          description: "AI Support Node is now active. Check your terminal.",
+        });
+        
+        // Bridge into the interactive AI chat for questions
+        router.push(`/support/live?id=${convRef.id}`);
+      } else {
+        // For Bugs, Glitches, etc. we run the automated repair agent
         setFixing(true);
         const result = await automatedSupportFix({
           supportType: formData.supportType,
@@ -70,13 +79,6 @@ export default function ContactSupportPage() {
           isDashboardOnline: true 
         });
         setFixResult(result);
-      } else {
-        toast({
-          title: "Inquiry Dispatched",
-          description: "AI Support Node is now active. Check your terminal.",
-        });
-        // Immediately bridge into the interactive AI chat for questions
-        router.push(`/support/live?id=${convRef.id}`);
       }
       
     } catch (error: any) {
