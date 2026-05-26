@@ -1,11 +1,12 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/firebase";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
+
+const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
 export function GoogleSignInButton() {
   const auth = useAuth();
@@ -14,13 +15,34 @@ export function GoogleSignInButton() {
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      if (user.email?.toLowerCase() === RESTRICTED_EMAIL) {
+        await signOut(auth);
+        toast({
+          variant: "destructive",
+          title: "Access Terminated",
+          description: "Sorry, but this is personal email of SkyPass",
+        });
+        return;
+      }
+
       router.push("/studio");
     } catch (error: any) {
+      console.error("Google Auth Error:", error);
+      
+      let errorMsg = "Could not link with Google.";
+      if (error.code === 'auth/popup-blocked') {
+        errorMsg = "Browser blocked the authorization popup.";
+      } else if (error.code === 'auth/popup-closed-by-user') {
+        errorMsg = "Handshake aborted by user.";
+      }
+
       toast({
         variant: "destructive",
         title: "Google Auth Failed",
-        description: error.message || "Could not link with Google.",
+        description: errorMsg,
       });
     }
   };
@@ -29,6 +51,7 @@ export function GoogleSignInButton() {
     <Button 
       variant="outline" 
       onClick={handleGoogleSignIn}
+      type="button"
       className="w-full h-12 flex items-center justify-center gap-3 border-border hover:bg-secondary/50 transition-all duration-300 rounded-xl group"
     >
       <svg className="w-5 h-5 group-hover:scale-110 transition-transform" viewBox="0 0 24 24">

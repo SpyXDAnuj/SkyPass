@@ -12,7 +12,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Loader2, Send, Cpu, ShieldCheck, Zap, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2, Send, Cpu, ShieldCheck, Zap, AlertTriangle, CheckCircle2, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { sendSupportEmail } from "@/ai/flows/send-support-email";
@@ -46,20 +46,23 @@ export default function ContactSupportPage() {
       // 1. Send the standard notification
       await sendSupportEmail(formData);
       
-      // 2. Trigger AI Automated Repair
-      setFixing(true);
-      const result = await automatedSupportFix({
-        supportType: formData.supportType,
-        description: formData.description,
-        isDashboardOnline: true 
-      });
-
-      setFixResult(result);
+      // 2. Trigger AI Automated Repair (Only if it's a technical issue, otherwise just notify)
+      if (formData.supportType !== 'ask-question') {
+        setFixing(true);
+        const result = await automatedSupportFix({
+          supportType: formData.supportType,
+          description: formData.description,
+          isDashboardOnline: true 
+        });
+        setFixResult(result);
+      } else {
+        toast({
+          title: "Inquiry Dispatched",
+          description: "An agent will review your question shortly.",
+        });
+        router.push("/support");
+      }
       
-      toast({
-        title: "Link Established",
-        description: "AI Diagnostic protocol initiated.",
-      });
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -68,7 +71,9 @@ export default function ContactSupportPage() {
       });
     } finally {
       setLoading(false);
-      setTimeout(() => setFixing(false), 2000); // Visual delay for effect
+      if (formData.supportType !== 'ask-question') {
+        setTimeout(() => setFixing(false), 2000); // Visual delay for effect
+      }
     }
   };
 
@@ -202,6 +207,12 @@ export default function ContactSupportPage() {
                 <SelectItem value="glitch">Glitch</SelectItem>
                 <SelectItem value="login-problem">Login Problem</SelectItem>
                 <SelectItem value="weather-problem">Weather Problem</SelectItem>
+                <SelectItem value="ask-question">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare className="w-3 h-3 text-primary" />
+                    <span>Ask Question</span>
+                  </div>
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -210,7 +221,7 @@ export default function ContactSupportPage() {
             <Label htmlFor="desc" className="text-[10px] uppercase tracking-widest text-muted-foreground">Technical Description</Label>
             <Textarea 
               id="desc" 
-              placeholder="Describe the problem"
+              placeholder="Describe the problem or your question"
               className="min-h-[100px] bg-black/20 border-white/10 focus:ring-primary rounded-xl"
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}

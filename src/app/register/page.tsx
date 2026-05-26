@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,8 @@ import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
+
+const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
@@ -27,6 +28,16 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (formData.email.toLowerCase() === RESTRICTED_EMAIL) {
+      toast({
+        title: "Security Violation",
+        description: "Sorry, but this is personal email of SkyPass",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);

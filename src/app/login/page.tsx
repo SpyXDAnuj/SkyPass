@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
 
+const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
+
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -23,6 +25,16 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (email.toLowerCase() === RESTRICTED_EMAIL) {
+      toast({
+        title: "Security Violation",
+        description: "Sorry, but this is personal email of SkyPass",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       // 1. Verify account presence

@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow for sending support tickets via email with AI-generated responses.
@@ -12,7 +11,7 @@ const SendSupportEmailInputSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   email: z.string().email(),
-  supportType: z.enum(['bug', 'glitch', 'login-problem', 'weather-problem']),
+  supportType: z.enum(['bug', 'glitch', 'login-problem', 'weather-problem', 'ask-question']),
   description: z.string().optional(),
 });
 export type SendSupportEmailInput = z.infer<typeof SendSupportEmailInputSchema>;
@@ -37,8 +36,9 @@ const sendSupportEmailFlow = ai.defineFlow(
     // AI Generates a unique, themed acknowledgment based on the report
     const { text: aiResponse } = await ai.generate({
       prompt: `User ${input.firstName} reported a ${input.supportType} with description: "${input.description || 'No details provided'}". 
-      Generate a professional SkyPass support acknowledgment. Use terms like "Atmospheric Node", "Telemetry Sync", or "Station Agent". 
-      Assure them an AI agent is analyzing the coordinates of the error.`,
+      Generate a professional SkyPass support acknowledgment. 
+      If it's an 'ask-question' type, be helpful and informative. 
+      Otherwise, use terms like "Atmospheric Node", "Telemetry Sync", or "Station Agent" and assure them an AI agent is analyzing the coordinates of the error.`,
     });
 
     const transporter = nodemailer.createTransport({
@@ -53,7 +53,8 @@ const sendSupportEmailFlow = ai.defineFlow(
       'bug': 'System Bug',
       'glitch': 'Visual Glitch',
       'login-problem': 'Authentication Issue',
-      'weather-problem': 'Atmospheric Telemetry Error'
+      'weather-problem': 'Atmospheric Telemetry Error',
+      'ask-question': 'General Inquiry'
     };
 
     let sentSuccessfully = false;
