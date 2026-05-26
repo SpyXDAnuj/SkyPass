@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
@@ -26,10 +27,14 @@ import {
   Loader2,
   AlertCircle,
   ShieldCheck,
-  Cpu
+  Cpu,
+  Search,
+  Check,
+  Flower2
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -60,6 +65,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+const POPULAR_CITIES = [
+  { name: "Beijing", pollen: "42 (Moderate)", trend: "rising" },
+  { name: "Dubai", pollen: "12 (Low)", trend: "stable" },
+  { name: "Delhi", pollen: "85 (High)", trend: "rising" },
+  { name: "Sydney", pollen: "25 (Low)", trend: "falling" },
+  { name: "New York", pollen: "38 (Moderate)", trend: "stable" },
+  { name: "Tokyo", pollen: "55 (Moderate)", trend: "rising" },
+];
+
 export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
   const router = useRouter();
@@ -76,6 +90,8 @@ export default function StudioPage() {
   
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const userDocRef = useMemo(() => {
     if (!db || !user) return null;
@@ -105,7 +121,6 @@ export default function StudioPage() {
         setConnectionProgress(10);
         setConnectionStatus("Scanning Network Interface...");
 
-        // 1. Get User IP (Network Access Key)
         let ip = "Unknown";
         let cityHint = "Unknown";
         try {
@@ -124,7 +139,6 @@ export default function StudioPage() {
         setConnectionProgress(50);
         setConnectionStatus("Locating Nearest Atmospheric Node...");
 
-        // 2. Get Weather & Station Data
         const report = await getWeatherReport({ 
           lat: lat, 
           lng: lng, 
@@ -192,25 +206,16 @@ export default function StudioPage() {
   return (
     <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden relative">
       
-      {/* Top Left Menu Button */}
-      <div className="absolute top-6 left-6 z-50 xl:hidden">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="w-12 h-12 bg-black/40 border border-white/10 rounded-2xl glass-morphism hover:bg-primary/20 hover:border-primary/40 transition-all group">
-              <Menu className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56 glass-morphism border-white/10 rounded-2xl p-2 mt-2">
-            <DropdownMenuItem onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 cursor-pointer">
-              <Settings className="w-4 h-4" />
-              <span className="font-headline font-bold text-sm">Settings</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setIsLogoutConfirmOpen(true)} className="flex items-center gap-3 p-3 rounded-xl hover:bg-red-500/10 text-red-500 cursor-pointer">
-              <LogOut className="w-4 h-4" />
-              <span className="font-headline font-bold text-sm">Log out</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      {/* Search Button (Top Right) */}
+      <div className="absolute top-6 right-6 z-50">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => setIsSearchOpen(true)}
+          className="w-12 h-12 bg-black/40 border border-white/10 rounded-2xl glass-morphism hover:bg-primary/20 hover:border-primary/40 transition-all group"
+        >
+          <Search className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+        </Button>
       </div>
 
       <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
@@ -419,6 +424,74 @@ export default function StudioPage() {
           </div>
         )}
       </main>
+
+      {/* Search Dialog */}
+      <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
+        <DialogContent className="glass-morphism border-white/10 rounded-[2.5rem] shadow-2xl max-w-xl p-0 overflow-hidden">
+          <DialogHeader className="p-8 border-b border-white/5">
+            <DialogTitle className="text-2xl font-black font-headline tracking-tighter text-white mb-6">Atmospheric Node Search</DialogTitle>
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input 
+                placeholder="Search for weather station..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="h-14 pl-12 bg-black/20 border-white/10 rounded-2xl focus:ring-primary focus:border-primary/50 text-white text-base"
+              />
+            </div>
+          </DialogHeader>
+          <div className="p-8 space-y-8 max-h-[60vh] overflow-y-auto">
+            {/* Current Station */}
+            <div className="space-y-4">
+              <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-primary">Your currently joined station</h3>
+              <div className="p-5 bg-primary/10 border border-primary/30 rounded-2xl flex items-center justify-between group">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-primary/20 rounded-xl"><Wifi className="w-5 h-5 text-primary" /></div>
+                  <div>
+                    <p className="text-sm font-black font-headline text-white">Bhimdatta</p>
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Primary Hub Node</p>
+                  </div>
+                </div>
+                <Check className="w-5 h-5 text-primary" />
+              </div>
+            </div>
+
+            {/* Popular Cities */}
+            <div className="space-y-4">
+              <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-muted-foreground">Popular Global Stations</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {POPULAR_CITIES.map((city) => (
+                  <button 
+                    key={city.name}
+                    className="p-5 bg-white/5 border border-white/5 hover:border-primary/40 rounded-2xl flex flex-col items-start gap-4 transition-all group text-left"
+                  >
+                    <div className="w-full flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <MapPin className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                        <span className="font-headline font-bold text-sm text-white">{city.name}</span>
+                      </div>
+                      <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-black/40 border-white/10">Active</Badge>
+                    </div>
+                    <div className="w-full flex items-center justify-between pt-2 border-t border-white/5">
+                      <div className="flex items-center gap-2">
+                        <Flower2 className="w-3 h-3 text-accent" />
+                        <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Pollen Count</span>
+                      </div>
+                      <span className={cn(
+                        "text-[10px] font-black tabular-nums",
+                        city.pollen.includes("High") ? "text-red-400" : city.pollen.includes("Moderate") ? "text-amber-400" : "text-green-400"
+                      )}>{city.pollen}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="p-6 bg-black/40 border-t border-white/5">
+            <p className="text-[8px] uppercase tracking-[0.5em] text-muted-foreground font-black mx-auto">Satellite Feed Verifying Stations...</p>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Pop-ups */}
       <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
