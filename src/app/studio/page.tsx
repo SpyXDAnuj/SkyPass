@@ -30,7 +30,8 @@ import {
   Cpu,
   Search,
   Check,
-  Flower2
+  Flower2,
+  RefreshCw
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -66,12 +67,14 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const POPULAR_CITIES = [
-  { name: "Beijing", pollen: "42 (Moderate)", trend: "rising" },
   { name: "Dubai", pollen: "12 (Low)", trend: "stable" },
+  { name: "Beijing", pollen: "42 (Moderate)", trend: "rising" },
   { name: "Delhi", pollen: "85 (High)", trend: "rising" },
   { name: "Sydney", pollen: "25 (Low)", trend: "falling" },
   { name: "New York", pollen: "38 (Moderate)", trend: "stable" },
   { name: "Tokyo", pollen: "55 (Moderate)", trend: "rising" },
+  { name: "Bhimdatta", pollen: "15 (Low)", trend: "stable" },
+  { name: "Dhangadhi", pollen: "18 (Low)", trend: "stable" },
 ];
 
 export default function StudioPage() {
@@ -91,6 +94,8 @@ export default function StudioPage() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isChangeConfirmOpen, setIsChangeConfirmOpen] = useState(false);
+  const [pendingStation, setPendingStation] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
   const userDocRef = useMemo(() => {
@@ -112,17 +117,16 @@ export default function StudioPage() {
     }
   }, [user, authLoading, router]);
 
-  useEffect(() => {
-    if (!user) return;
+  const fetchWeather = async (lat?: number, lng?: number, customLocation?: string) => {
+    try {
+      setLoadingWeather(true);
+      setConnectionProgress(10);
+      setConnectionStatus("Scanning Network Interface...");
 
-    const fetchWeather = async (lat?: number, lng?: number) => {
-      try {
-        setLoadingWeather(true);
-        setConnectionProgress(10);
-        setConnectionStatus("Scanning Network Interface...");
-
-        let ip = "Unknown";
-        let cityHint = "Unknown";
+      let ip = userIp === "Scanning..." ? "Unknown" : userIp;
+      let cityHint = customLocation || "Unknown";
+      
+      if (!customLocation) {
         try {
           const ipResponse = await fetch('https://ipapi.co/json/');
           const ipData = await ipResponse.json();
@@ -134,46 +138,53 @@ export default function StudioPage() {
         } catch (e) {
           console.warn("IP tracking failed:", e);
         }
-
-        await new Promise(r => setTimeout(r, 800));
-        setConnectionProgress(50);
-        setConnectionStatus("Locating Nearest Atmospheric Node...");
-
-        const report = await getWeatherReport({ 
-          lat: lat, 
-          lng: lng, 
-          locationName: cityHint
-        });
-        
-        setConnectionProgress(80);
-        setConnectionStatus(`Syncing with Node: ${report.stationIp}...`);
-        await new Promise(r => setTimeout(r, 600));
-
-        setWeatherData(report);
-        setError(null);
-        setConnectionProgress(100);
-        setConnectionStatus("Terminal Linked.");
-
-        if (db && user) {
-          updateDoc(doc(db, "users", user.uid), {
-            "location.lastCity": cityHint,
-            "location.lastIp": ip,
-            lastSeen: serverTimestamp()
-          });
-        }
-
-        setTimeout(() => setLoadingWeather(false), 500);
-
-      } catch (err) {
-        setError("Failed to synchronize with atmospheric sensors.");
-        toast({
-          variant: "destructive",
-          title: "Signal Lost",
-          description: "Could not establish link with local station."
-        });
-        setLoadingWeather(false);
+      } else {
+        setConnectionProgress(30);
+        setConnectionStatus(`Manual Override Active: ${customLocation}`);
       }
-    };
+
+      await new Promise(r => setTimeout(r, 800));
+      setConnectionProgress(50);
+      setConnectionStatus("Locating Nearest Atmospheric Node...");
+
+      const report = await getWeatherReport({ 
+        lat: lat, 
+        lng: lng, 
+        locationName: cityHint
+      });
+      
+      setConnectionProgress(80);
+      setConnectionStatus(`Syncing with Node: ${report.stationIp}...`);
+      await new Promise(r => setTimeout(r, 600));
+
+      setWeatherData(report);
+      setError(null);
+      setConnectionProgress(100);
+      setConnectionStatus("Terminal Linked.");
+
+      if (db && user) {
+        updateDoc(doc(db, "users", user.uid), {
+          "location.lastCity": report.locationName,
+          "location.lastIp": ip,
+          lastSeen: serverTimestamp()
+        });
+      }
+
+      setTimeout(() => setLoadingWeather(false), 500);
+
+    } catch (err) {
+      setError("Failed to synchronize with atmospheric sensors.");
+      toast({
+        variant: "destructive",
+        title: "Signal Lost",
+        description: "Could not establish link with local station."
+      });
+      setLoadingWeather(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!user) return;
 
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -185,6 +196,24 @@ export default function StudioPage() {
       fetchWeather();
     }
   }, [user, db]);
+
+  const initiateStationChange = (stationName: string) => {
+    if (stationName === weatherData?.locationName) {
+      toast({ title: "Already Linked", description: `Terminal is already synced with ${stationName}.` });
+      return;
+    }
+    setPendingStation(stationName);
+    setIsChangeConfirmOpen(true);
+  };
+
+  const confirmStationChange = () => {
+    if (pendingStation) {
+      setIsSearchOpen(false);
+      fetchWeather(undefined, undefined, pendingStation);
+      setPendingStation(null);
+      setIsChangeConfirmOpen(false);
+    }
+  };
 
   const getSeason = () => {
     if (!currentTime) return "Current";
@@ -200,6 +229,10 @@ export default function StudioPage() {
     await getAuth().signOut();
     router.push("/login");
   };
+
+  const filteredCities = POPULAR_CITIES.filter(city => 
+    city.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   if (authLoading && !user) return null;
 
@@ -448,7 +481,7 @@ export default function StudioPage() {
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-primary/20 rounded-xl"><Wifi className="w-5 h-5 text-primary" /></div>
                   <div>
-                    <p className="text-sm font-black font-headline text-white">Bhimdatta</p>
+                    <p className="text-sm font-black font-headline text-white">{weatherData?.locationName || "Dhangadhi"}</p>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Primary Hub Node</p>
                   </div>
                 </div>
@@ -460,9 +493,10 @@ export default function StudioPage() {
             <div className="space-y-4">
               <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-muted-foreground">Popular Global Stations</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {POPULAR_CITIES.map((city) => (
+                {filteredCities.map((city) => (
                   <button 
                     key={city.name}
+                    onClick={() => initiateStationChange(city.name)}
                     className="p-5 bg-white/5 border border-white/5 hover:border-primary/40 rounded-2xl flex flex-col items-start gap-4 transition-all group text-left"
                   >
                     <div className="w-full flex items-center justify-between">
@@ -470,7 +504,11 @@ export default function StudioPage() {
                         <MapPin className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         <span className="font-headline font-bold text-sm text-white">{city.name}</span>
                       </div>
-                      <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-black/40 border-white/10">Active</Badge>
+                      {weatherData?.locationName === city.name ? (
+                        <Check className="w-4 h-4 text-primary" />
+                      ) : (
+                        <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-black/40 border-white/10">Select</Badge>
+                      )}
                     </div>
                     <div className="w-full flex items-center justify-between pt-2 border-t border-white/5">
                       <div className="flex items-center gap-2">
@@ -492,6 +530,29 @@ export default function StudioPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Confirmation Dialog for Station Change */}
+      <AlertDialog open={isChangeConfirmOpen} onOpenChange={setIsChangeConfirmOpen}>
+        <AlertDialogContent className="glass-morphism border-white/10 rounded-[2.5rem] shadow-2xl max-w-sm">
+          <AlertDialogHeader className="text-center space-y-4 pt-6">
+            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary">
+              <RefreshCw className="w-8 h-8 animate-spin" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-black font-headline tracking-tighter text-white">Change Station?</AlertDialogTitle>
+            <AlertDialogDescription className="text-muted-foreground font-body text-sm leading-relaxed">
+              Are you sure you want to change your telemetry station to <span className="text-white font-bold">{pendingStation}</span>?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mt-8 flex-row gap-3">
+            <AlertDialogCancel asChild>
+              <Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5 rounded-2xl">No</Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button onClick={confirmStationChange} className="flex-1 h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-2xl shadow-lg">Yes</Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Pop-ups */}
       <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
@@ -515,8 +576,8 @@ export default function StudioPage() {
             <AlertDialogDescription className="text-muted-foreground font-body text-sm">This will disconnect your terminal from all active satellite feeds.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8 flex-row gap-3">
-            <AlertDialogCancel asChild><Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5">No</Button></AlertDialogCancel>
-            <AlertDialogAction asChild><Button onClick={handleLogout} className="flex-1 h-12 bg-red-500 hover:bg-red-600 text-white font-headline">Yes</Button></AlertDialogAction>
+            <AlertDialogCancel asChild><Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5 rounded-2xl">No</Button></AlertDialogCancel>
+            <AlertDialogAction asChild><Button onClick={handleLogout} className="flex-1 h-12 bg-red-500 hover:bg-red-600 text-white font-headline rounded-2xl">Yes</Button></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
