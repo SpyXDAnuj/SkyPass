@@ -19,11 +19,14 @@ import { sendSupportEmail } from "@/ai/flows/send-support-email";
 import { automatedSupportFix, type AutomatedSupportFixOutput } from "@/ai/flows/automated-support-fix";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useFirestore } from "@/firebase";
+import { collection, addDoc } from "firebase/firestore";
 
 export default function ContactSupportPage() {
   const [loading, setLoading] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [fixResult, setFixResult] = useState<AutomatedSupportFixOutput | null>(null);
+  const db = useFirestore();
   
   const [formData, setFormData] = useState({
     firstName: "",
@@ -43,10 +46,21 @@ export default function ContactSupportPage() {
 
     setLoading(true);
     try {
-      // 1. Send the standard notification
-      await sendSupportEmail(formData);
+      // 1. Send the standard notification and get AI initial response
+      const emailResult = await sendSupportEmail(formData);
       
-      // 2. Trigger AI Automated Repair (Only if it's a technical issue, otherwise just notify)
+      // 2. Log to Firestore for Live Conversation Tracking
+      const convRef = await addDoc(collection(db, "support_conversations"), {
+        email: formData.email,
+        subject: `Support: ${formData.supportType}`,
+        status: 'open',
+        messages: [
+          { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
+          { role: 'ai', content: emailResult.aiGeneratedResponse, timestamp: new Date().toISOString() }
+        ]
+      });
+
+      // 3. Trigger AI Automated Repair (Only if it's a technical issue, otherwise just notify)
       if (formData.supportType !== 'ask-question') {
         setFixing(true);
         const result = await automatedSupportFix({
@@ -60,7 +74,8 @@ export default function ContactSupportPage() {
           title: "Inquiry Dispatched",
           description: "An agent will review your question shortly.",
         });
-        router.push("/support");
+        // Redirect to live terminal for the question
+        router.push(`/support/live?id=${convRef.id}`);
       }
       
     } catch (error: any) {

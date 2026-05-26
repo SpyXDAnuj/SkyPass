@@ -19,6 +19,7 @@ export type SendSupportEmailInput = z.infer<typeof SendSupportEmailInputSchema>;
 const SendSupportEmailOutputSchema = z.object({
   success: z.boolean(),
   message: z.string(),
+  aiGeneratedResponse: z.string(),
 });
 export type SendSupportEmailOutput = z.infer<typeof SendSupportEmailOutputSchema>;
 
@@ -79,7 +80,7 @@ const sendSupportEmailFlow = ai.defineFlow(
             </div>
             <div style="border-top: 1px solid #333; padding-top: 20px; text-align: center;">
               <p style="font-size: 11px; color: #71717a; margin: 0;">
-                Reply to this email if you have further telemetry data.
+                Reply to this message via the SkyPass Live Terminal for AI-powered diagnostics.
               </p>
             </div>
           </div>
@@ -93,6 +94,7 @@ const sendSupportEmailFlow = ai.defineFlow(
     return {
       success: sentSuccessfully,
       message: sentSuccessfully ? "Report dispatched." : "Communication link failure.",
+      aiGeneratedResponse: aiResponse || "AI analysis initiated.",
     };
   }
 );
