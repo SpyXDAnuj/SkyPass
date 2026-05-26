@@ -66,6 +66,8 @@
       "type": "object",
       "properties": {
         "email": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
         "subject": { "type": "string" },
         "messages": {
           "type": "array",
@@ -78,7 +80,8 @@
             }
           }
         },
-        "status": { "type": "string", "enum": ["open", "closed"] }
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       }
     }
   },

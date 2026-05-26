@@ -53,14 +53,14 @@ export default function ContactSupportPage() {
       
       // 2. Type-Specific Logic
       if (formData.supportType === 'ask-question') {
-        // Log the inquiry to Firestore
+        // Log the inquiry to Firestore matching backend.json schema
         await addDoc(collection(db, "support_conversations"), {
           email: formData.email,
           firstName: formData.firstName,
           lastName: formData.lastName,
           subject: `SkyPass Inquiry: ${formData.firstName}`,
           status: 'closed',
-          createdAt: serverTimestamp(),
+          createdAt: new Date().toISOString(),
           messages: [
             { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
             { role: 'ai', content: emailResult.aiGeneratedResponse, timestamp: new Date().toISOString() }
@@ -85,10 +85,11 @@ export default function ContactSupportPage() {
       }
       
     } catch (error: any) {
+      console.error("Link failure detailed error:", error);
       toast({
         variant: "destructive",
         title: "Link Failure",
-        description: error.message || "Could not reach SkyPass Support.",
+        description: "Could not reach SkyPass Support node. System offline.",
       });
     } finally {
       setLoading(false);

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, Suspense } from "react";
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { handleSupportReply } from "@/ai/flows/handle-support-reply";
+import { sendAiReplyEmail } from "@/ai/flows/send-ai-reply-email";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +51,6 @@ function LiveSupportContent() {
     if (analyzing && countdown > 0) {
       timer = setTimeout(() => setCountdown(countdown - 1), 1000);
     } else if (analyzing && countdown === 0) {
-      // Trigger actual AI reply generation after the 1-minute analysis
       completeAiReply();
     }
     return () => clearTimeout(timer);
@@ -63,7 +64,6 @@ function LiveSupportContent() {
     setUserReply("");
     
     try {
-      // Add user message to Firestore
       await updateDoc(docRef, {
         messages: arrayUnion({
           role: 'user',
@@ -72,9 +72,8 @@ function LiveSupportContent() {
         })
       });
 
-      // Initiate 1-minute AI analysis protocol
       setAnalyzing(true);
-      setCountdown(60); // 1 minute simulation
+      setCountdown(60); 
       
     } catch (err) {
       toast({ variant: "destructive", title: "Transmission Failed", description: "Could not send reply to the node." });
@@ -91,6 +90,7 @@ function LiveSupportContent() {
         conversationHistory: conversation.messages
       });
 
+      // 1. Update Firestore
       await updateDoc(docRef, {
         messages: arrayUnion({
           role: 'ai',
@@ -98,6 +98,14 @@ function LiveSupportContent() {
           timestamp: new Date().toISOString()
         })
       });
+
+      // 2. Dispatch Follow-up AI Email
+      await sendAiReplyEmail({
+        email: conversation.email,
+        firstName: conversation.firstName || 'Aviator',
+        reply: result.reply
+      });
+
     } catch (err) {
       console.error("AI Reply Error:", err);
     } finally {
@@ -127,7 +135,6 @@ function LiveSupportContent() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col selection:bg-primary/30">
-      {/* Header */}
       <header className="p-6 border-b border-white/5 glass-morphism sticky top-0 z-50 flex items-center justify-between">
         <div className="flex items-center gap-6">
           <Link href="/support" className="p-3 bg-white/5 rounded-2xl hover:bg-white/10 transition-colors">
@@ -151,7 +158,6 @@ function LiveSupportContent() {
         </div>
       </header>
 
-      {/* Chat Area */}
       <main className="flex-1 overflow-hidden flex flex-col">
         <ScrollArea className="flex-1 p-6 md:p-12">
           <div className="max-w-3xl mx-auto space-y-8">
@@ -206,7 +212,6 @@ function LiveSupportContent() {
           </div>
         </ScrollArea>
 
-        {/* Input Area */}
         <div className="p-6 md:p-12 border-t border-white/5 glass-morphism">
           <form onSubmit={handleSendReply} className="max-w-3xl mx-auto relative group">
             <Input 
