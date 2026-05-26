@@ -21,7 +21,7 @@ import { automatedSupportFix, type AutomatedSupportFixOutput } from "@/ai/flows/
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useFirestore } from "@/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 export default function ContactSupportPage() {
   const [loading, setLoading] = useState(false);
@@ -52,11 +52,14 @@ export default function ContactSupportPage() {
       
       // 2. Type-Specific Logic
       if (formData.supportType === 'ask-question') {
-        // ONLY for ask-question we start a conversation thread for "replies"
-        const convRef = await addDoc(collection(db, "support_conversations"), {
+        // Log the inquiry to Firestore for record-keeping
+        await addDoc(collection(db, "support_conversations"), {
           email: formData.email,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
           subject: `SkyPass Inquiry: ${formData.firstName}`,
-          status: 'open',
+          status: 'closed', // Mark as handled since AI replied in email
+          createdAt: serverTimestamp(),
           messages: [
             { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
             { role: 'ai', content: emailResult.aiGeneratedResponse, timestamp: new Date().toISOString() }
@@ -64,12 +67,12 @@ export default function ContactSupportPage() {
         });
 
         toast({
-          title: "Inquiry Dispatched",
-          description: "AI Support Node is now active. Check your terminal.",
+          title: "Inquiry Handled",
+          description: "SkyPass AI has analyzed your inquiry. Please check your email for the detailed response.",
         });
         
-        // Bridge into the interactive AI chat for questions
-        router.push(`/support/live?id=${convRef.id}`);
+        // Return to support center instead of live chat
+        router.push("/support");
       } else {
         // For Bugs, Glitches, etc. we run the automated repair agent
         setFixing(true);
