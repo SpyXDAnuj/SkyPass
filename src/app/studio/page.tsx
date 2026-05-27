@@ -37,6 +37,7 @@ import { Progress } from "@/components/ui/progress";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { getFirebaseApp } from "@/firebase";
 import {
   Dialog,
   DialogContent,
@@ -94,7 +95,6 @@ export default function StudioPage() {
   const { data: userData } = useDoc(userDocRef);
 
   useEffect(() => {
-    // Prevent hydration mismatch by setting time after mount
     setCurrentTime(new Date());
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
@@ -228,7 +228,6 @@ export default function StudioPage() {
   return (
     <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden relative">
       
-      {/* Search Button (Top Right) */}
       <div className="absolute top-6 right-6 z-50">
         <Button 
           variant="ghost" 
@@ -393,10 +392,10 @@ export default function StudioPage() {
                 <div className="space-y-8">
                   <StatCard 
                     icon={Flower2} 
-                    label="Satellite Pollen Scan" 
+                    label="Satellite Pollination Scan" 
                     value={`${weatherData?.current.pollenCount} G/M³`} 
                     trend={weatherData?.current.pollenLevel || "Low"} 
-                    subValue="Grain Concentration" 
+                    subValue="Atmospheric Grain Conc." 
                   />
                   <StatCard icon={Wind} label="Wind Speed" value={`${weatherData?.current.windSpeed} kt`} trend="STABLE" subValue="Atmospheric Flow" />
                   <StatCard icon={Droplets} label="Humidity" value={`${weatherData?.current.humidity}%`} trend="NOMINAL" subValue="Node Linking" />
@@ -453,7 +452,6 @@ export default function StudioPage() {
         )}
       </main>
 
-      {/* Search Dialog */}
       <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
         <DialogContent className="glass-morphism border-white/10 rounded-[2.5rem] shadow-2xl max-w-xl p-0 overflow-hidden">
           <DialogHeader className="p-8 border-b border-white/5">
@@ -461,7 +459,7 @@ export default function StudioPage() {
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input 
-                placeholder="Search for atmospheric station..."
+                placeholder="Search for weather station..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="h-14 pl-12 bg-black/20 border-white/10 rounded-2xl focus:ring-primary focus:border-primary/50 text-white text-base"
@@ -469,7 +467,6 @@ export default function StudioPage() {
             </div>
           </DialogHeader>
           <div className="p-8 space-y-8 max-h-[60vh] overflow-y-auto">
-            {/* Current Station */}
             <div className="space-y-4">
               <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-primary">Your currently joined station</h3>
               <div className="p-5 bg-primary/10 border border-primary/30 rounded-2xl flex items-center justify-between group">
@@ -482,7 +479,7 @@ export default function StudioPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <p className="text-[8px] uppercase font-bold text-muted-foreground">Pollen Count</p>
+                    <p className="text-[8px] uppercase font-bold text-muted-foreground">Pollination Count</p>
                     <p className="text-xs font-black text-white">{weatherData?.current.pollenCount || 22} G/M³</p>
                   </div>
                   <Check className="w-5 h-5 text-primary" />
@@ -490,7 +487,6 @@ export default function StudioPage() {
               </div>
             </div>
 
-            {/* Popular Cities */}
             <div className="space-y-4">
               <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-muted-foreground">Global Satellite Nodes</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -514,7 +510,7 @@ export default function StudioPage() {
                     <div className="w-full flex items-center justify-between pt-2 border-t border-white/5">
                       <div className="flex items-center gap-2">
                         <Flower2 className="w-3 h-3 text-accent" />
-                        <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Satellite Pollen</span>
+                        <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Pollination Scan</span>
                       </div>
                       <span className={cn(
                         "text-[10px] font-black tabular-nums",
@@ -532,7 +528,6 @@ export default function StudioPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Confirmation Dialog for Station Change */}
       <AlertDialog open={isChangeConfirmOpen} onOpenChange={setIsChangeConfirmOpen}>
         <AlertDialogContent className="glass-morphism border-white/10 rounded-[2.5rem] shadow-2xl max-w-sm">
           <AlertDialogHeader className="text-center space-y-4 pt-6">

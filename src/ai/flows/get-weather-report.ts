@@ -1,11 +1,11 @@
 'use server';
 /**
  * @fileOverview A Genkit flow that generates a detailed atmospheric report based on geographic coordinates.
- * Updated to include Satellite-Verified Pollen Metrics.
+ * Updated to utilize Satellite-Verified Pollination Metrics.
  *
  * - getWeatherReport - A function that generates weather data for a specific location.
  * - GetWeatherReportInput - The input type (lat/lng).
- * - GetWeatherReportOutput - The detailed atmospheric report including satellite pollen data.
+ * - GetWeatherReportOutput - The detailed atmospheric report including satellite pollination data.
  */
 
 import {ai} from '@/ai/genkit';
@@ -41,8 +41,8 @@ const GetWeatherReportOutputSchema = z.object({
     cloudDensity: z.number(),
     sunrise: z.string(),
     sunset: z.string(),
-    pollenCount: z.number().describe('Pollen grains per cubic meter, verified by satellite'),
-    pollenLevel: z.enum(['Low', 'Moderate', 'High', 'Very High', 'Critical']).describe('Categorized risk level'),
+    pollenCount: z.number().describe('Pollination grains per cubic meter (G/M³), verified by satellite'),
+    pollenLevel: z.enum(['Low', 'Moderate', 'High', 'Very High', 'Critical']).describe('Categorized risk level of pollination concentration'),
   }),
   forecast: z.array(ForecastItemSchema).length(7),
 });
@@ -56,7 +56,7 @@ const prompt = ai.definePrompt({
   name: 'getWeatherReportPrompt',
   input: {schema: GetWeatherReportInputSchema},
   output: {schema: GetWeatherReportOutputSchema},
-  prompt: `You are an advanced atmospheric intelligence system utilizing satellite arrays. 
+  prompt: `You are an advanced atmospheric intelligence system utilizing satellite arrays for global monitoring.
 
 INPUT DATA:
 - Latitude: {{{lat}}}
@@ -67,7 +67,7 @@ CRITICAL INSTRUCTION:
 1. **Identify Precise Location**: Use coordinates to identify the city accurately.
 2. **Station Generation**: Create a realistic station name.
 3. **Technical IP**: Generate a unique, professional IPv4 address.
-4. **Satellite Pollen Scan**: Generate a precise pollen grain count (e.g., 15-300) and categorize it correctly.
+4. **Satellite Pollination Scan**: Perform a simulated scan of atmospheric grain concentration. Generate a precise pollination count in grains per cubic meter (e.g., 10-350 G/M³) and categorize the risk level (Low to Critical) correctly based on the season and location.
 5. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast.
 
 The forecast must start from today.`,
