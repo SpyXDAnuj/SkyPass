@@ -5,26 +5,26 @@
 
 @layer base {
   :root {
-    --background: 210 15% 9%;
-    --foreground: 0 0% 100%;
-    --card: 210 15% 12%;
-    --card-foreground: 0 0% 100%;
-    --popover: 210 15% 9%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 217 100% 64%;
+    --background: 200 100% 85%;
+    --foreground: 210 15% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 15% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 15% 10%;
+    --primary: 100 50% 45%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 15% 16%;
-    --secondary-foreground: 189 65% 72%;
-    --muted: 210 15% 20%;
-    --muted-foreground: 210 5% 70%;
-    --accent: 189 65% 72%;
-    --accent-foreground: 210 15% 9%;
+    --secondary: 25 40% 35%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 210 15% 90%;
+    --muted-foreground: 210 5% 40%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 210 15% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 210 15% 20%;
     --input: 210 15% 20%;
-    --ring: 217 100% 64%;
-    --radius: 0.75rem;
+    --ring: 100 50% 45%;
+    --radius: 0rem;
   }
 }
 
@@ -38,21 +38,20 @@
   }
 }
 
-.sky-gradient {
-  background: linear-gradient(180deg, #14171A 0%, #1A2026 100%);
+.blocky-card {
+  background: white;
+  border: 4px solid #000;
+  box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
 }
 
-.glass-morphism {
-  background: rgba(20, 23, 26, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.minecraft-sky {
+  background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 100%);
 }
 
-.cloud-float {
-  animation: float 20s ease-in-out infinite;
+.grass-border {
+  border-top: 8px solid #4CAF50;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
-  50% { transform: translateY(-20px) translateX(10px); opacity: 0.5; }
+.pixel-shadow {
+  box-shadow: 4px 4px 0px #000;
 }

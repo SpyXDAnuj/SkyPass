@@ -1,3 +1,4 @@
+
 "use client";
 
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
@@ -12,6 +13,8 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
+import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
@@ -22,6 +25,8 @@ export default function LoginPage() {
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
+
+  const minecraftImg = PlaceHolderImages.find(img => img.id === 'minecraft-theme');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +42,6 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      // 1. Verify account presence
       const q = query(collection(db, "users"), where("email", "==", email), limit(1));
       const querySnapshot = await getDocs(q);
       
@@ -53,7 +57,6 @@ export default function LoginPage() {
 
       const userData = querySnapshot.docs[0].data();
 
-      // 2. Credential Verification
       if (userData.tempPasswordOverride) {
         if (userData.tempPasswordOverride !== password) {
           throw new Error("Invalid credentials.");
@@ -62,14 +65,12 @@ export default function LoginPage() {
         await signInWithEmailAndPassword(auth, email, password);
       }
 
-      // 3. Dispatch Authorization Sequence
       const result = await sendVerificationCode({ email });
       
       if (!result.success) {
         throw new Error("Authorization gateway offline.");
       }
 
-      // 4. Log the sequence (Non-blocking)
       addDoc(collection(db, "verifications"), {
         email: email,
         code: result.code,
@@ -95,92 +96,101 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center px-6 selection:bg-primary/30">
-      <div className="max-w-md w-full space-y-8 animate-in fade-in zoom-in duration-500">
+    <div className="relative min-h-screen minecraft-sky flex flex-col items-center justify-center px-6 overflow-hidden">
+      {minecraftImg && (
+        <div className="absolute inset-0 opacity-20 pointer-events-none">
+          <Image 
+            src={minecraftImg.imageUrl} 
+            alt="Minecraft Background" 
+            fill 
+            className="object-cover"
+            data-ai-hint={minecraftImg.imageHint}
+          />
+        </div>
+      )}
+      
+      <div className="max-w-md w-full space-y-8 relative z-10">
         <div className="text-center space-y-2">
-          <h1 className="text-6xl font-black font-headline text-white tracking-tighter">SkyPass</h1>
-          <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground font-bold">Atmospheric Intelligence Hub</p>
+          <h1 className="text-7xl font-black font-headline text-white drop-shadow-[4px_4px_0px_rgba(0,0,0,1)] tracking-tighter">SkyPass</h1>
+          <p className="text-xs uppercase tracking-[0.4em] text-secondary font-black bg-white/80 inline-block px-4 py-1 border-2 border-black">Blocky Hub Edition</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="glass-morphism p-8 rounded-[2.5rem] shadow-2xl space-y-6 border-white/5">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-muted-foreground font-body text-[10px] uppercase tracking-widest text-white/50 px-1">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
-                  id="email" 
-                  type="email" 
-                  placeholder="operator@skypass.com" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-12 h-12 bg-black/20 border border-white/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-4 text-white transition-all"
-                  required
-                />
+        <div className="blocky-card p-10 grass-border">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-black font-black text-[10px] uppercase tracking-widest">Email Node</Label>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input 
+                    id="email" 
+                    type="email" 
+                    placeholder="steve@skypass.com" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-12 h-12 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black transition-all"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="pass" className="text-black font-black text-[10px] uppercase tracking-widest">Pass Key</Label>
+                  <Link 
+                    href="/forgot-password"
+                    className="text-[10px] text-secondary hover:underline font-black uppercase tracking-widest"
+                  >
+                    Forgot?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input 
+                    id="pass" 
+                    type="password" 
+                    placeholder="••••••••" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-12 h-12 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black transition-all"
+                    required
+                  />
+                </div>
               </div>
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-1">
-                <Label htmlFor="pass" className="text-muted-foreground font-body text-[10px] uppercase tracking-widest text-white/50">Password</Label>
-                <Link 
-                  href="/forgot-password"
-                  className="text-[10px] text-primary hover:text-white transition-colors font-bold uppercase tracking-widest"
-                >
-                  Forgot Password
-                </Link>
+
+            <Button 
+              type="submit" 
+              disabled={loading}
+              className="w-full h-14 bg-primary hover:bg-primary/80 text-white border-4 border-black font-headline font-black text-lg uppercase tracking-widest pixel-shadow transition-all active:translate-x-1 active:translate-y-1 active:shadow-none"
+            >
+              {loading ? <Loader2 className="animate-spin" /> : "Spawn In"}
+            </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t-4 border-black/10" />
               </div>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
-                  id="pass" 
-                  type="password" 
-                  placeholder="••••••••" 
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-12 h-12 bg-black/20 border border-white/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary text-sm px-4 text-white transition-all"
-                  required
-                />
+              <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em] font-black text-muted-foreground">
+                <span className="bg-white px-4">Social Login</span>
               </div>
             </div>
-          </div>
 
-          <Button 
-            type="submit" 
-            disabled={loading}
-            className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95"
-          >
-            {loading ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="animate-spin w-4 h-4" />
-                <span>Syncing...</span>
-              </div>
-            ) : "Login"}
-          </Button>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-white/5" />
+            <div className="border-4 border-black p-1">
+              <GoogleSignInButton />
             </div>
-            <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em]">
-              <span className="bg-background px-4 text-muted-foreground">Secondary Protocol</span>
-            </div>
-          </div>
+          </form>
+        </div>
 
-          <GoogleSignInButton />
-        </form>
-
-        <div className="text-center space-y-6">
-          <p className="text-xs text-muted-foreground font-body">
-            New User?{" "}
-            <Link href="/register" className="text-primary hover:text-white font-black transition-colors">Register</Link>
+        <div className="text-center space-y-4">
+          <p className="text-xs text-black font-black uppercase bg-white/60 p-2 border-2 border-black inline-block">
+            New Player?{" "}
+            <Link href="/register" className="text-primary hover:underline">Create Character</Link>
           </p>
           <div className="pt-2">
-            <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground">
+            <Link href="/support" className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-secondary hover:text-primary transition-colors">
               <HelpCircle className="w-3 h-3" />
-              <span>
-                Need Help? <Link href="/support" className="text-primary hover:text-white transition-colors underline underline-offset-8">Support</Link>
-              </span>
-            </div>
+              <span>Need Help? Contact Support</span>
+            </Link>
           </div>
         </div>
       </div>

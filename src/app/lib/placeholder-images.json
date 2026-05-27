@@ -12,6 +12,12 @@
       "description": "A clear blue sky with soft white clouds.",
       "imageUrl": "https://picsum.photos/seed/sky-day/1920/1080",
       "imageHint": "blue sky clouds"
+    },
+    {
+      "id": "minecraft-theme",
+      "description": "Blocky characters Alex and Steve in a bright sky.",
+      "imageUrl": "https://picsum.photos/seed/minecraft-world/1024/1024",
+      "imageHint": "minecraft characters"
     }
   ]
 }
