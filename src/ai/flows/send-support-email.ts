@@ -59,14 +59,6 @@ const sendSupportEmailFlow = ai.defineFlow(
       },
     });
 
-    const typeLabels = {
-      'bug': 'System Bug',
-      'glitch': 'Visual Glitch',
-      'login-problem': 'Authentication Issue',
-      'weather-problem': 'Atmospheric Telemetry Error',
-      'ask-question': 'General Inquiry'
-    };
-
     let sentSuccessfully = false;
     try {
       await transporter.sendMail({

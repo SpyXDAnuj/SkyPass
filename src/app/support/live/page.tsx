@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useFirestore, useDoc } from "@/firebase";
 import { doc, updateDoc, arrayUnion } from "firebase/firestore";
@@ -37,7 +36,11 @@ function LiveSupportContent() {
   const [analyzing, setAnalyzing] = useState(false);
   const [countdown, setCountdown] = useState(0);
 
-  const docRef = id ? doc(db, "support_conversations", id) : null;
+  const docRef = useMemo(() => {
+    if (!db || !id) return null;
+    return doc(db, "support_conversations", id);
+  }, [db, id]);
+
   const { data: conversation, loading } = useDoc(docRef);
 
   useEffect(() => {
@@ -128,7 +131,7 @@ function LiveSupportContent() {
         <AlertCircle className="w-16 h-16 text-red-500 mb-6" />
         <h1 className="text-3xl font-black font-headline text-white mb-2">Protocol Terminated</h1>
         <p className="text-muted-foreground mb-8">This conversation node is no longer available.</p>
-        <Button onClick={() => router.push("/support")} variant="outline">Return to Support</Button>
+        <Button onClick={() => router.push("/support")} variant="outline">Return to Support Hub</Button>
       </div>
     );
   }

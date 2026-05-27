@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -21,13 +20,14 @@ import { automatedSupportFix, type AutomatedSupportFixOutput } from "@/ai/flows/
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useFirestore } from "@/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc } from "firebase/firestore";
 
 export default function ContactSupportPage() {
   const [loading, setLoading] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [fixResult, setFixResult] = useState<AutomatedSupportFixOutput | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [successId, setSuccessId] = useState<string | null>(null);
   const db = useFirestore();
   
   const [formData, setFormData] = useState({
@@ -54,12 +54,12 @@ export default function ContactSupportPage() {
       // 2. Type-Specific Logic
       if (formData.supportType === 'ask-question') {
         // Log the inquiry to Firestore matching backend.json schema
-        await addDoc(collection(db, "support_conversations"), {
+        const docRef = await addDoc(collection(db, "support_conversations"), {
           email: formData.email,
           firstName: formData.firstName,
           lastName: formData.lastName,
           subject: `SkyPass Inquiry: ${formData.firstName}`,
-          status: 'closed',
+          status: 'open',
           createdAt: new Date().toISOString(),
           messages: [
             { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
@@ -72,6 +72,7 @@ export default function ContactSupportPage() {
           description: "Check your email for an easy-to-understand response from SkyPass AI.",
         });
         
+        setSuccessId(docRef.id);
         setIsSuccess(true);
       } else {
         // For Bugs, Glitches, etc. we run the automated repair agent
@@ -110,9 +111,12 @@ export default function ContactSupportPage() {
           <p className="text-muted-foreground font-body text-sm leading-relaxed">
             SkyPass AI has analyzed your inquiry and sent an easy-to-understand explanation to <span className="text-white font-bold">{formData.email}</span>.
           </p>
-          <div className="pt-8">
-            <Button onClick={() => router.push("/support")} className="w-full h-12 bg-primary text-white font-headline rounded-2xl">
-              Return to Support
+          <div className="pt-8 flex flex-col gap-4">
+            <Button onClick={() => router.push(`/support/live?id=${successId}`)} className="w-full h-14 bg-primary text-white font-headline rounded-2xl shadow-xl shadow-primary/20">
+              Open Reply Terminal
+            </Button>
+            <Button variant="ghost" onClick={() => router.push("/support")} className="w-full h-12 text-muted-foreground font-headline rounded-2xl">
+              Return to Support Hub
             </Button>
           </div>
         </div>
@@ -231,7 +235,7 @@ export default function ContactSupportPage() {
             <Input 
               id="email" 
               type="email" 
-              placeholder="name@email.com"
+              placeholder="user@skypass.com"
               className="h-10 bg-black/20 border-white/10 focus:ring-primary rounded-xl" 
               required 
               value={formData.email}
