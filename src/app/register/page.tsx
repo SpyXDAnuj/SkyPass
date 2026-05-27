@@ -3,7 +3,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { User, Mail, Lock, ArrowLeft, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { User, Mail, Lock, ArrowLeft, Loader2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,8 +13,6 @@ import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
@@ -28,8 +27,6 @@ export default function RegisterPage() {
   const router = useRouter();
   const auth = useAuth();
   const db = useFirestore();
-
-  const minecraftImg = PlaceHolderImages.find(img => img.id === 'minecraft-theme');
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,38 +87,31 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative min-h-screen minecraft-sky flex flex-col items-center justify-center px-6 py-12">
-      {minecraftImg && (
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <Image 
-            src={minecraftImg.imageUrl} 
-            alt="Minecraft Theme" 
-            fill 
-            className="object-cover"
-            data-ai-hint={minecraftImg.imageHint}
-          />
-        </div>
-      )}
+    <div className="relative min-h-screen bg-[#07090d] flex flex-col items-center justify-center px-6 py-12">
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-[20%] right-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[150px]" />
+      </div>
 
       <div className="max-w-md w-full space-y-8 relative z-10">
         <div className="text-center space-y-4">
-          <Link href="/login" className="inline-flex items-center gap-2 text-secondary font-black text-xs uppercase bg-white border-2 border-black px-4 py-2 hover:bg-accent/10 transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Title</span>
+          <Link href="/login" className="inline-flex items-center gap-2 text-muted-foreground font-black text-[10px] uppercase tracking-widest hover:text-white transition-colors group">
+            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            <span>Return to Login</span>
           </Link>
-          <h1 className="text-5xl font-black font-headline text-white drop-shadow-[4px_4px_0px_rgba(0,0,0,1)] tracking-tighter">New Character</h1>
+          <h1 className="text-4xl font-black font-headline text-white tracking-tighter">New Credentials</h1>
+          <p className="text-[10px] uppercase tracking-[0.4em] text-primary font-bold">Access Node Request</p>
         </div>
 
-        <div className="blocky-card p-10 grass-border">
+        <div className="glass-morphism p-10 rounded-[2.5rem]">
           <form onSubmit={handleRegister} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="firstName" className="text-black font-black text-[10px] uppercase">First Name</Label>
+                <Label htmlFor="firstName" className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest px-1">First Name</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input 
+                  <Input 
                     id="firstName" 
-                    className="w-full pl-10 h-10 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black" 
+                    className="pl-10 h-10 bg-black/40 border-white/10 rounded-xl focus:ring-primary text-white" 
                     required 
                     value={formData.firstName}
                     onChange={(e) => setFormData({...formData, firstName: e.target.value})}
@@ -129,12 +119,12 @@ export default function RegisterPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="lastName" className="text-black font-black text-[10px] uppercase">Last Name</Label>
+                <Label htmlFor="lastName" className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest px-1">Last Name</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input 
+                  <Input 
                     id="lastName" 
-                    className="w-full pl-10 h-10 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black" 
+                    className="pl-10 h-10 bg-black/40 border-white/10 rounded-xl focus:ring-primary text-white" 
                     required 
                     value={formData.lastName}
                     onChange={(e) => setFormData({...formData, lastName: e.target.value})}
@@ -144,13 +134,13 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-black font-black text-[10px] uppercase">Email node</Label>
+              <Label htmlFor="email" className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest px-1">Email node</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
+                <Input 
                   id="email" 
                   type="email" 
-                  className="w-full pl-10 h-10 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black" 
+                  className="pl-10 h-10 bg-black/40 border-white/10 rounded-xl focus:ring-primary text-white" 
                   required 
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -159,13 +149,13 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-black font-black text-[10px] uppercase">Pass key</Label>
+              <Label htmlFor="password" className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest px-1">Pass key</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input 
+                <Input 
                   id="password" 
                   type="password" 
-                  className="w-full pl-10 h-10 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black" 
+                  className="pl-10 h-10 bg-black/40 border-white/10 rounded-xl focus:ring-primary text-white" 
                   required 
                   value={formData.password}
                   onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -176,12 +166,16 @@ export default function RegisterPage() {
             <Button 
               type="submit" 
               disabled={loading}
-              className="w-full h-14 bg-primary hover:bg-primary/80 text-white border-4 border-black font-headline font-black text-lg uppercase pixel-shadow transition-all active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95 mt-4"
             >
-              {loading ? <Loader2 className="animate-spin" /> : "Register Player"}
+              {loading ? <Loader2 className="animate-spin" /> : "Request Access"}
             </Button>
           </form>
         </div>
+
+        <p className="text-center text-[9px] text-muted-foreground uppercase tracking-[0.3em] font-black">
+          Identity Verification Protocol v2.5.0
+        </p>
       </div>
     </div>
   );

@@ -4,7 +4,8 @@
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, Loader2, HelpCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Mail, Lock, Loader2, HelpCircle, Zap } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
@@ -13,8 +14,6 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
@@ -25,8 +24,6 @@ export default function LoginPage() {
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
-
-  const minecraftImg = PlaceHolderImages.find(img => img.id === 'minecraft-theme');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,62 +93,59 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen minecraft-sky flex flex-col items-center justify-center px-6 overflow-hidden">
-      {minecraftImg && (
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <Image 
-            src={minecraftImg.imageUrl} 
-            alt="Minecraft Background" 
-            fill 
-            className="object-cover"
-            data-ai-hint={minecraftImg.imageHint}
-          />
-        </div>
-      )}
-      
+    <div className="relative min-h-screen bg-[#07090d] flex flex-col items-center justify-center px-6 overflow-hidden">
+      {/* Abstract background elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px]" />
+      </div>
+
       <div className="max-w-md w-full space-y-8 relative z-10">
-        <div className="text-center space-y-2">
-          <h1 className="text-7xl font-black font-headline text-white drop-shadow-[4px_4px_0px_rgba(0,0,0,1)] tracking-tighter">SkyPass</h1>
-          <p className="text-xs uppercase tracking-[0.4em] text-secondary font-black bg-white/80 inline-block px-4 py-1 border-2 border-black">Blocky Hub Edition</p>
+        <div className="text-center space-y-4">
+          <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2 ring-1 ring-primary/20 animate-pulse">
+            <Zap className="w-8 h-8 text-primary" />
+          </div>
+          <h1 className="text-5xl font-black font-headline text-white tracking-tighter">SkyPass</h1>
+          <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground font-bold">Atmospheric Intelligence Hub</p>
         </div>
 
-        <div className="blocky-card p-10 grass-border">
+        <div className="glass-morphism p-10 rounded-[2.5rem]">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-black font-black text-[10px] uppercase tracking-widest">Email Node</Label>
+                <Label htmlFor="email" className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest px-1">Email Node</Label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input 
+                  <Input 
                     id="email" 
                     type="email" 
-                    placeholder="steve@skypass.com" 
+                    placeholder="name@skypass.com" 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-12 h-12 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black transition-all"
+                    className="pl-12 h-12 bg-black/40 border-white/10 rounded-2xl focus:ring-primary text-white"
                     required
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="pass" className="text-black font-black text-[10px] uppercase tracking-widest">Pass Key</Label>
+                <div className="flex items-center justify-between px-1">
+                  <Label htmlFor="pass" className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest">Pass Key</Label>
                   <Link 
                     href="/forgot-password"
-                    className="text-[10px] text-secondary hover:underline font-black uppercase tracking-widest"
+                    className="text-[10px] text-primary hover:underline font-bold uppercase tracking-widest"
                   >
                     Forgot?
                   </Link>
                 </div>
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input 
+                  <Input 
                     id="pass" 
                     type="password" 
                     placeholder="••••••••" 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-12 h-12 bg-white border-4 border-black focus:outline-none focus:bg-accent/10 text-sm font-bold text-black transition-all"
+                    className="pl-12 h-12 bg-black/40 border-white/10 rounded-2xl focus:ring-primary text-white"
                     required
                   />
                 </div>
@@ -161,35 +155,33 @@ export default function LoginPage() {
             <Button 
               type="submit" 
               disabled={loading}
-              className="w-full h-14 bg-primary hover:bg-primary/80 text-white border-4 border-black font-headline font-black text-lg uppercase tracking-widest pixel-shadow transition-all active:translate-x-1 active:translate-y-1 active:shadow-none"
+              className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95"
             >
-              {loading ? <Loader2 className="animate-spin" /> : "Spawn In"}
+              {loading ? <Loader2 className="animate-spin" /> : "Initiate Link"}
             </Button>
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t-4 border-black/10" />
+                <span className="w-full border-t border-white/10" />
               </div>
               <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em] font-black text-muted-foreground">
-                <span className="bg-white px-4">Social Login</span>
+                <span className="bg-[#0f1115] px-4 rounded-full border border-white/5 py-1">Identity Provider</span>
               </div>
             </div>
 
-            <div className="border-4 border-black p-1">
-              <GoogleSignInButton />
-            </div>
+            <GoogleSignInButton />
           </form>
         </div>
 
-        <div className="text-center space-y-4">
-          <p className="text-xs text-black font-black uppercase bg-white/60 p-2 border-2 border-black inline-block">
-            New Player?{" "}
-            <Link href="/register" className="text-primary hover:underline">Create Character</Link>
+        <div className="text-center space-y-6">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+            Unregistered Aviator?{" "}
+            <Link href="/register" className="text-primary hover:underline">Request Credentials</Link>
           </p>
           <div className="pt-2">
-            <Link href="/support" className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-secondary hover:text-primary transition-colors">
+            <Link href="/support" className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground hover:text-white transition-colors">
               <HelpCircle className="w-3 h-3" />
-              <span>Need Help? Contact Support</span>
+              <span>Need Help? Contact Node</span>
             </Link>
           </div>
         </div>
