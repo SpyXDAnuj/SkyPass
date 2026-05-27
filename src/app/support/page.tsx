@@ -29,7 +29,7 @@ export default function SupportPage() {
         <div className="text-center space-y-4">
           <Link href="/login" className="inline-flex items-center gap-2 text-muted-foreground font-black text-[10px] uppercase tracking-widest hover:text-white transition-colors group">
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            <span>Title Screen</span>
+            <span>Back to Login Page</span>
           </Link>
           <h1 className="text-5xl font-black font-headline text-white tracking-tighter">Support Terminal</h1>
           <p className="text-[10px] uppercase tracking-[0.4em] text-primary font-bold">Secure Communication Node</p>
@@ -51,7 +51,7 @@ export default function SupportPage() {
                       <DiscordIcon />
                     </div>
                     <div className="text-left">
-                      <p className="text-sm font-bold text-white">Discord Node</p>
+                      <p className="text-sm font-bold text-white">Discord</p>
                       <p className="text-[9px] text-muted-foreground uppercase font-black">Official Community Hub</p>
                     </div>
                   </div>
@@ -69,7 +69,7 @@ export default function SupportPage() {
                       <YoutubeIcon />
                     </div>
                     <div className="text-left">
-                      <p className="text-sm font-bold text-white">YouTube Station</p>
+                      <p className="text-sm font-bold text-white">YouTube</p>
                       <p className="text-[9px] text-muted-foreground uppercase font-black">Satellite Video Feed</p>
                     </div>
                   </div>
@@ -83,7 +83,7 @@ export default function SupportPage() {
                 <span className="w-full border-t border-white/10" />
               </div>
               <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em] font-black text-muted-foreground">
-                <span className="bg-[#121418] px-4 rounded-full border border-white/5 py-1">Direct Terminal Link</span>
+                <span className="bg-[#121418] px-4 rounded-full border border-white/5 py-1">Direct Contact</span>
               </div>
             </div>
 
@@ -93,7 +93,7 @@ export default function SupportPage() {
                 className="w-full inline-flex items-center justify-center gap-3 h-14 bg-primary text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
               >
                 <Mail className="w-4 h-4" />
-                <span>Initialize Support Ticket</span>
+                <span>Contact Us</span>
               </Link>
               
               <div className="flex items-center justify-center gap-6 pt-2 opacity-50">

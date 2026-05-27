@@ -98,7 +98,7 @@ export default function RegisterPage() {
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             <span>Return to Login</span>
           </Link>
-          <h1 className="text-4xl font-black font-headline text-white tracking-tighter">New Credentials</h1>
+          <h1 className="text-4xl font-black font-headline text-white tracking-tighter">New User</h1>
           <p className="text-[10px] uppercase tracking-[0.4em] text-primary font-bold">Access Node Request</p>
         </div>
 

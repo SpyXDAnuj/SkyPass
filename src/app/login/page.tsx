@@ -119,7 +119,7 @@ export default function LoginPage() {
                   <Input 
                     id="email" 
                     type="email" 
-                    placeholder="name@skypass.com" 
+                    placeholder="user@skypass.com" 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-12 h-12 bg-black/40 border-white/10 rounded-2xl focus:ring-primary text-white"
