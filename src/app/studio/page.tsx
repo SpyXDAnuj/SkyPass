@@ -1,18 +1,14 @@
-
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { 
-  Cloud, 
   Wind, 
-  Thermometer, 
   Droplets, 
   Activity,
   LogOut,
   LayoutDashboard,
-  Radio,
   MapPin,
   Calendar,
   Zap,
@@ -21,8 +17,6 @@ import {
   Navigation,
   Globe,
   Crosshair,
-  Menu,
-  Settings,
   Wifi,
   Loader2,
   AlertCircle,
@@ -31,7 +25,8 @@ import {
   Search,
   Check,
   Flower2,
-  RefreshCw
+  RefreshCw,
+  Satellite
 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,12 +37,6 @@ import { Progress } from "@/components/ui/progress";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -67,14 +56,14 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const POPULAR_CITIES = [
-  { name: "Dubai", pollen: "12 (Low)", trend: "stable" },
-  { name: "Beijing", pollen: "42 (Moderate)", trend: "rising" },
-  { name: "Delhi", pollen: "85 (High)", trend: "rising" },
-  { name: "Sydney", pollen: "25 (Low)", trend: "falling" },
-  { name: "New York", pollen: "38 (Moderate)", trend: "stable" },
-  { name: "Tokyo", pollen: "55 (Moderate)", trend: "rising" },
-  { name: "Bhimdatta", pollen: "15 (Low)", trend: "stable" },
-  { name: "Dhangadhi", pollen: "18 (Low)", trend: "stable" },
+  { name: "Dubai", pollen: "12 (Low)", trend: "stable", count: 12 },
+  { name: "Beijing", pollen: "142 (High)", trend: "rising", count: 142 },
+  { name: "Delhi", pollen: "285 (Very High)", trend: "rising", count: 285 },
+  { name: "Sydney", pollen: "25 (Low)", trend: "falling", count: 25 },
+  { name: "New York", pollen: "68 (Moderate)", trend: "stable", count: 68 },
+  { name: "Tokyo", pollen: "115 (High)", trend: "rising", count: 115 },
+  { name: "Bhimdatta", pollen: "18 (Low)", trend: "stable", count: 18 },
+  { name: "Dhangadhi", pollen: "22 (Low)", trend: "stable", count: 22 },
 ];
 
 export default function StudioPage() {
@@ -91,7 +80,6 @@ export default function StudioPage() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<'dashboard' | 'map'>('dashboard');
   
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isChangeConfirmOpen, setIsChangeConfirmOpen] = useState(false);
@@ -106,6 +94,7 @@ export default function StudioPage() {
   const { data: userData } = useDoc(userDocRef);
 
   useEffect(() => {
+    // Prevent hydration mismatch by setting time after mount
     setCurrentTime(new Date());
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
@@ -121,7 +110,7 @@ export default function StudioPage() {
     try {
       setLoadingWeather(true);
       setConnectionProgress(10);
-      setConnectionStatus("Scanning Network Interface...");
+      setConnectionStatus("Engaging Satellite Array...");
 
       let ip = userIp === "Scanning..." ? "Unknown" : userIp;
       let cityHint = customLocation || "Unknown";
@@ -134,18 +123,18 @@ export default function StudioPage() {
           cityHint = ipData.city;
           setUserIp(ip);
           setConnectionProgress(30);
-          setConnectionStatus(`Network Key Identified: ${ip}`);
+          setConnectionStatus(`Satellite Handshake: ${ip}`);
         } catch (e) {
           console.warn("IP tracking failed:", e);
         }
       } else {
         setConnectionProgress(30);
-        setConnectionStatus(`Manual Override Active: ${customLocation}`);
+        setConnectionStatus(`Manual Override: ${customLocation}`);
       }
 
-      await new Promise(r => setTimeout(r, 800));
+      await new Promise(r => setTimeout(r, 600));
       setConnectionProgress(50);
-      setConnectionStatus("Locating Nearest Atmospheric Node...");
+      setConnectionStatus("Scanning Atmospheric Nodes...");
 
       const report = await getWeatherReport({ 
         lat: lat, 
@@ -154,8 +143,8 @@ export default function StudioPage() {
       });
       
       setConnectionProgress(80);
-      setConnectionStatus(`Syncing with Node: ${report.stationIp}...`);
-      await new Promise(r => setTimeout(r, 600));
+      setConnectionStatus(`Syncing Node: ${report.stationIp}...`);
+      await new Promise(r => setTimeout(r, 400));
 
       setWeatherData(report);
       setError(null);
@@ -173,11 +162,11 @@ export default function StudioPage() {
       setTimeout(() => setLoadingWeather(false), 500);
 
     } catch (err) {
-      setError("Failed to synchronize with atmospheric sensors.");
+      setError("Satellite Signal Lost.");
       toast({
         variant: "destructive",
-        title: "Signal Lost",
-        description: "Could not establish link with local station."
+        title: "Link Terminated",
+        description: "Could not synchronize with satellite array."
       });
       setLoadingWeather(false);
     }
@@ -198,8 +187,8 @@ export default function StudioPage() {
   }, [user, db]);
 
   const initiateStationChange = (stationName: string) => {
-    if (stationName === weatherData?.locationName) {
-      toast({ title: "Already Linked", description: `Terminal is already synced with ${stationName}.` });
+    if (stationName === (weatherData?.locationName || userData?.location?.lastCity)) {
+      toast({ title: "Node Active", description: `Terminal is already synced with ${stationName}.` });
       return;
     }
     setPendingStation(stationName);
@@ -226,7 +215,7 @@ export default function StudioPage() {
 
   const handleLogout = async () => {
     const { getAuth } = await import('firebase/auth');
-    await getAuth().signOut();
+    await getAuth(getFirebaseApp()).signOut();
     router.push("/login");
   };
 
@@ -306,20 +295,20 @@ export default function StudioPage() {
             <div className="relative">
               <Loader2 className="w-16 h-16 text-primary animate-spin" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Cpu className="w-6 h-6 text-primary/40" />
+                <Satellite className="w-6 h-6 text-primary/40" />
               </div>
             </div>
             <div className="w-full space-y-3">
               <p className="text-[10px] uppercase tracking-[0.5em] font-black text-primary animate-pulse">{connectionStatus}</p>
               <Progress value={connectionProgress} className="h-1 bg-white/5" />
             </div>
-            <p className="text-muted-foreground text-[10px] uppercase tracking-widest opacity-50">High-Altitude Handshake in Progress</p>
+            <p className="text-muted-foreground text-[10px] uppercase tracking-widest opacity-50">Handshaking with Satellite Node</p>
           </div>
         ) : error ? (
           <div className="h-full flex flex-col items-center justify-center space-y-4">
             <AlertCircle className="w-12 h-12 text-red-500" />
             <p className="font-headline text-xl font-bold">{error}</p>
-            <Button onClick={() => window.location.reload()} variant="outline">Retry Calibration</Button>
+            <Button onClick={() => window.location.reload()} variant="outline">Retry Sync</Button>
           </div>
         ) : (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -328,7 +317,7 @@ export default function StudioPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge variant="outline" className="px-3 py-1 border-primary/30 text-primary bg-primary/5 rounded-full flex items-center gap-2">
                     <ShieldCheck className="w-3 h-3" />
-                    <span className="text-[9px] uppercase tracking-[0.2em] font-black">Link Key: {userIp}</span>
+                    <span className="text-[9px] uppercase tracking-[0.2em] font-black">Link: {userIp}</span>
                   </Badge>
                   <Badge variant="outline" className="px-3 py-1 border-accent/30 text-accent bg-accent/5 rounded-full flex items-center gap-2">
                     <Wifi className="w-3 h-3" />
@@ -340,13 +329,13 @@ export default function StudioPage() {
                     {weatherData?.locationName}
                   </h1>
                   <p className="text-muted-foreground font-body text-lg max-w-xl">
-                    Telemetry synced with node <span className="text-white font-bold">{weatherData?.stationName}</span>.
+                    Satellite Link: <span className="text-white font-bold">{weatherData?.stationName}</span> Active.
                   </p>
                 </div>
               </div>
               <div className="bg-black/40 p-6 rounded-[2.5rem] border border-white/5 glass-morphism shadow-2xl flex items-center gap-6">
                 <div className="text-right">
-                  <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground mb-1">Local Time</p>
+                  <p className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground mb-1">Station Time</p>
                   <p className="text-3xl font-black font-headline tabular-nums leading-none">
                     {currentTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || "00:00"}
                   </p>
@@ -365,7 +354,7 @@ export default function StudioPage() {
                   <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 blur-[100px] -mr-32 -mt-32 rounded-full" />
                   <CardHeader className="p-10 pb-0 flex flex-row items-center justify-between">
                     <div>
-                      <p className="text-xs uppercase font-black tracking-[0.4em] text-primary mb-2">Ambient Temp</p>
+                      <p className="text-xs uppercase font-black tracking-[0.4em] text-primary mb-2">Ambient Telemetry</p>
                       <h3 className="text-8xl font-black font-headline tracking-tighter group-hover:scale-105 transition-transform duration-700">
                         {weatherData?.current.temp.toFixed(1)}°C
                       </h3>
@@ -402,9 +391,15 @@ export default function StudioPage() {
                 </Card>
 
                 <div className="space-y-8">
-                  <StatCard icon={Wind} label="Wind Speed" value={`${weatherData?.current.windSpeed} kt`} trend="LIVE" subValue="Stable Flow" />
-                  <StatCard icon={Droplets} label="Humidity" value={`${weatherData?.current.humidity}%`} trend="NOMINAL" subValue="Syncing..." />
-                  <StatCard icon={Activity} label="Barometer" value={`${weatherData?.current.pressure} hPa`} trend="ACTIVE" subValue="Node Linking" />
+                  <StatCard 
+                    icon={Flower2} 
+                    label="Satellite Pollen Scan" 
+                    value={`${weatherData?.current.pollenCount} G/M³`} 
+                    trend={weatherData?.current.pollenLevel || "Low"} 
+                    subValue="Grain Concentration" 
+                  />
+                  <StatCard icon={Wind} label="Wind Speed" value={`${weatherData?.current.windSpeed} kt`} trend="STABLE" subValue="Atmospheric Flow" />
+                  <StatCard icon={Droplets} label="Humidity" value={`${weatherData?.current.humidity}%`} trend="NOMINAL" subValue="Node Linking" />
                 </div>
 
                 <div className="lg:col-span-3 space-y-8 mt-8">
@@ -412,7 +407,7 @@ export default function StudioPage() {
                     <div className="p-3 bg-primary/10 rounded-2xl ring-1 ring-primary/30">
                       <Calendar className="w-6 h-6 text-primary" />
                     </div>
-                    <h2 className="text-3xl font-black font-headline uppercase tracking-tighter">7-Day Projection</h2>
+                    <h2 className="text-3xl font-black font-headline uppercase tracking-tighter">Satellite Projection</h2>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-6">
                     {weatherData?.forecast.map((f, i) => (
@@ -436,7 +431,7 @@ export default function StudioPage() {
               <div className="h-full animate-in fade-in zoom-in duration-500">
                 <header className="mb-12">
                    <h1 className="text-5xl font-black font-headline tracking-tighter text-white mb-2">Global Sat-Map</h1>
-                   <p className="text-muted-foreground">Active Tracking for Terminal Node: {userIp}</p>
+                   <p className="text-muted-foreground">Satellite Tracking for Node: {userIp}</p>
                 </header>
                 <div className="relative aspect-video w-full bg-black/40 rounded-[3rem] border border-white/5 overflow-hidden glass-morphism shadow-2xl group">
                    <div className="absolute inset-0 bg-[url('https://picsum.photos/seed/map/1920/1080')] bg-cover bg-center opacity-40 grayscale group-hover:grayscale-0 transition-all duration-1000" />
@@ -448,7 +443,7 @@ export default function StudioPage() {
                        <Crosshair className="w-8 h-8 relative z-10" />
                      </div>
                      <div className="bg-black/80 px-4 py-2 rounded-xl border border-white/10 glass-morphism text-[10px] font-black uppercase tracking-widest">
-                       Linking: {weatherData?.locationName}
+                       Locked: {weatherData?.locationName}
                      </div>
                    </div>
                 </div>
@@ -462,11 +457,11 @@ export default function StudioPage() {
       <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
         <DialogContent className="glass-morphism border-white/10 rounded-[2.5rem] shadow-2xl max-w-xl p-0 overflow-hidden">
           <DialogHeader className="p-8 border-b border-white/5">
-            <DialogTitle className="text-2xl font-black font-headline tracking-tighter text-white mb-6">Atmospheric Node Search</DialogTitle>
+            <DialogTitle className="text-2xl font-black font-headline tracking-tighter text-white mb-6">Satellite Node Directory</DialogTitle>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input 
-                placeholder="Search for weather station..."
+                placeholder="Search for atmospheric station..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="h-14 pl-12 bg-black/20 border-white/10 rounded-2xl focus:ring-primary focus:border-primary/50 text-white text-base"
@@ -481,17 +476,23 @@ export default function StudioPage() {
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-primary/20 rounded-xl"><Wifi className="w-5 h-5 text-primary" /></div>
                   <div>
-                    <p className="text-sm font-black font-headline text-white">{weatherData?.locationName || "Dhangadhi"}</p>
+                    <p className="text-sm font-black font-headline text-white">{weatherData?.locationName || userData?.location?.lastCity || "Dhangadhi"}</p>
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Primary Hub Node</p>
                   </div>
                 </div>
-                <Check className="w-5 h-5 text-primary" />
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <p className="text-[8px] uppercase font-bold text-muted-foreground">Pollen Count</p>
+                    <p className="text-xs font-black text-white">{weatherData?.current.pollenCount || 22} G/M³</p>
+                  </div>
+                  <Check className="w-5 h-5 text-primary" />
+                </div>
               </div>
             </div>
 
             {/* Popular Cities */}
             <div className="space-y-4">
-              <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-muted-foreground">Popular Global Stations</h3>
+              <h3 className="text-[10px] uppercase font-black tracking-[0.4em] text-muted-foreground">Global Satellite Nodes</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredCities.map((city) => (
                   <button 
@@ -504,21 +505,21 @@ export default function StudioPage() {
                         <MapPin className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                         <span className="font-headline font-bold text-sm text-white">{city.name}</span>
                       </div>
-                      {weatherData?.locationName === city.name ? (
+                      {(weatherData?.locationName || userData?.location?.lastCity) === city.name ? (
                         <Check className="w-4 h-4 text-primary" />
                       ) : (
-                        <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-black/40 border-white/10">Select</Badge>
+                        <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-black/40 border-white/10">Sync</Badge>
                       )}
                     </div>
                     <div className="w-full flex items-center justify-between pt-2 border-t border-white/5">
                       <div className="flex items-center gap-2">
                         <Flower2 className="w-3 h-3 text-accent" />
-                        <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Pollen Count</span>
+                        <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest">Satellite Pollen</span>
                       </div>
                       <span className={cn(
                         "text-[10px] font-black tabular-nums",
-                        city.pollen.includes("High") ? "text-red-400" : city.pollen.includes("Moderate") ? "text-amber-400" : "text-green-400"
-                      )}>{city.pollen}</span>
+                        city.count > 100 ? "text-red-400" : city.count > 50 ? "text-amber-400" : "text-green-400"
+                      )}>{city.count} G/M³</span>
                     </div>
                   </button>
                 ))}
@@ -526,7 +527,7 @@ export default function StudioPage() {
             </div>
           </div>
           <DialogFooter className="p-6 bg-black/40 border-t border-white/5">
-            <p className="text-[8px] uppercase tracking-[0.5em] text-muted-foreground font-black mx-auto">Satellite Feed Verifying Stations...</p>
+            <p className="text-[8px] uppercase tracking-[0.5em] text-muted-foreground font-black mx-auto">Satellite Array Online & Validating...</p>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -538,35 +539,21 @@ export default function StudioPage() {
             <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary">
               <RefreshCw className="w-8 h-8 animate-spin" />
             </div>
-            <AlertDialogTitle className="text-2xl font-black font-headline tracking-tighter text-white">Change Station?</AlertDialogTitle>
+            <AlertDialogTitle className="text-2xl font-black font-headline tracking-tighter text-white">Reroute Link?</AlertDialogTitle>
             <AlertDialogDescription className="text-muted-foreground font-body text-sm leading-relaxed">
-              Are you sure you want to change your telemetry station to <span className="text-white font-bold">{pendingStation}</span>?
+              Are you sure you want to reroute satellite telemetry to <span className="text-white font-bold">{pendingStation}</span>?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8 flex-row gap-3">
             <AlertDialogCancel asChild>
-              <Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5 rounded-2xl">No</Button>
+              <Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5 rounded-2xl">Abort</Button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Button onClick={confirmStationChange} className="flex-1 h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-2xl shadow-lg">Yes</Button>
+              <Button onClick={confirmStationChange} className="flex-1 h-12 bg-primary hover:bg-primary/90 text-white font-headline rounded-2xl shadow-lg">Confirm</Button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      {/* Pop-ups */}
-      <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-        <DialogContent className="glass-morphism border-white/10 rounded-3xl shadow-2xl max-w-sm">
-          <DialogHeader className="text-center space-y-4 pt-6">
-            <div className="mx-auto w-16 h-16 bg-muted/20 rounded-full flex items-center justify-center text-muted-foreground"><Settings className="w-8 h-8" /></div>
-            <DialogTitle className="text-2xl font-black font-headline tracking-tighter text-white">Access Denied</DialogTitle>
-            <p className="text-muted-foreground font-body text-sm">Settings console is offline.</p>
-          </DialogHeader>
-          <DialogFooter className="mt-6">
-            <Button onClick={() => setIsSettingsOpen(false)} className="w-full h-12 bg-white/10 hover:bg-white/20 text-white font-headline rounded-2xl border border-white/5 transition-all">Close</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={isLogoutConfirmOpen} onOpenChange={setIsLogoutConfirmOpen}>
         <AlertDialogContent className="glass-morphism border-white/10 rounded-3xl shadow-2xl max-w-sm">
@@ -576,8 +563,8 @@ export default function StudioPage() {
             <AlertDialogDescription className="text-muted-foreground font-body text-sm">This will disconnect your terminal from all active satellite feeds.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-8 flex-row gap-3">
-            <AlertDialogCancel asChild><Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5 rounded-2xl">No</Button></AlertDialogCancel>
-            <AlertDialogAction asChild><Button onClick={handleLogout} className="flex-1 h-12 bg-red-500 hover:bg-red-600 text-white font-headline rounded-2xl">Yes</Button></AlertDialogAction>
+            <AlertDialogCancel asChild><Button variant="ghost" className="flex-1 h-12 bg-white/5 border border-white/5 rounded-2xl">Abort</Button></AlertDialogCancel>
+            <AlertDialogAction asChild><Button onClick={handleLogout} className="flex-1 h-12 bg-red-500 hover:bg-red-600 text-white font-headline rounded-2xl">Confirm</Button></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -594,7 +581,10 @@ function StatCard({ icon: Icon, label, value, trend, subValue }: { icon: any, la
           <Icon className="w-6 h-6 text-primary" />
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-black uppercase tracking-widest text-primary">{trend}</p>
+          <p className={cn(
+            "text-[10px] font-black uppercase tracking-widest",
+            trend === "Low" || trend === "STABLE" ? "text-green-400" : "text-amber-400"
+          )}>{trend}</p>
           <p className="text-[8px] uppercase tracking-tighter text-muted-foreground font-bold">Status</p>
         </div>
       </div>

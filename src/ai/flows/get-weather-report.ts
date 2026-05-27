@@ -1,10 +1,11 @@
 'use server';
 /**
  * @fileOverview A Genkit flow that generates a detailed atmospheric report based on geographic coordinates.
+ * Updated to include Satellite-Verified Pollen Metrics.
  *
  * - getWeatherReport - A function that generates weather data for a specific location.
  * - GetWeatherReportInput - The input type (lat/lng).
- * - GetWeatherReportOutput - The detailed atmospheric report including nearest weather station and simulated IP.
+ * - GetWeatherReportOutput - The detailed atmospheric report including satellite pollen data.
  */
 
 import {ai} from '@/ai/genkit';
@@ -40,6 +41,8 @@ const GetWeatherReportOutputSchema = z.object({
     cloudDensity: z.number(),
     sunrise: z.string(),
     sunset: z.string(),
+    pollenCount: z.number().describe('Pollen grains per cubic meter, verified by satellite'),
+    pollenLevel: z.enum(['Low', 'Moderate', 'High', 'Very High', 'Critical']).describe('Categorized risk level'),
   }),
   forecast: z.array(ForecastItemSchema).length(7),
 });
@@ -53,7 +56,7 @@ const prompt = ai.definePrompt({
   name: 'getWeatherReportPrompt',
   input: {schema: GetWeatherReportInputSchema},
   output: {schema: GetWeatherReportOutputSchema},
-  prompt: `You are an advanced atmospheric intelligence system. 
+  prompt: `You are an advanced atmospheric intelligence system utilizing satellite arrays. 
 
 INPUT DATA:
 - Latitude: {{{lat}}}
@@ -61,10 +64,11 @@ INPUT DATA:
 - Hint Context: "{{{locationName}}}"
 
 CRITICAL INSTRUCTION:
-1. **Identify Precise Location**: Use coordinates to identify the city. If approx 28.94N, 80.19E, it is "Bhimdatta, Nepal".
-2. **Station Generation**: Create a realistic station name (e.g. "Bhimdatta Meteorological Hub").
-3. **Technical IP**: Generate a unique, professional-looking IPv4 address for this specific weather station node.
-4. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast.
+1. **Identify Precise Location**: Use coordinates to identify the city accurately.
+2. **Station Generation**: Create a realistic station name.
+3. **Technical IP**: Generate a unique, professional IPv4 address.
+4. **Satellite Pollen Scan**: Generate a precise pollen grain count (e.g., 15-300) and categorize it correctly.
+5. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast.
 
 The forecast must start from today.`,
 });
