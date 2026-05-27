@@ -168,7 +168,7 @@ export default function RegisterPage() {
               disabled={loading}
               className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95 mt-4"
             >
-              {loading ? <Loader2 className="animate-spin" /> : "Request Access"}
+              {loading ? <Loader2 className="animate-spin" /> : "Register"}
             </Button>
           </form>
         </div>

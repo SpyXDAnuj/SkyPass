@@ -157,7 +157,7 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full h-14 bg-primary hover:bg-primary/90 text-white font-headline font-black text-sm uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 transition-all active:scale-95"
             >
-              {loading ? <Loader2 className="animate-spin" /> : "Initiate Link"}
+              {loading ? <Loader2 className="animate-spin" /> : "Login"}
             </Button>
 
             <div className="relative">
@@ -165,7 +165,7 @@ export default function LoginPage() {
                 <span className="w-full border-t border-white/10" />
               </div>
               <div className="relative flex justify-center text-[8px] uppercase tracking-[0.3em] font-black text-muted-foreground">
-                <span className="bg-[#0f1115] px-4 rounded-full border border-white/5 py-1">Identity Provider</span>
+                <span className="bg-[#0f1115] px-4 rounded-full border border-white/5 py-1 uppercase">or</span>
               </div>
             </div>
 
@@ -175,13 +175,13 @@ export default function LoginPage() {
 
         <div className="text-center space-y-6">
           <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
-            Unregistered Aviator?{" "}
-            <Link href="/register" className="text-primary hover:underline">Request Credentials</Link>
+            New User?{" "}
+            <Link href="/register" className="text-primary hover:underline">Register</Link>
           </p>
           <div className="pt-2">
             <Link href="/support" className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-black text-muted-foreground hover:text-white transition-colors">
               <HelpCircle className="w-3 h-3" />
-              <span>Need Help? Contact Node</span>
+              <span>Need Help? <span className="text-primary hover:underline">Support</span></span>
             </Link>
           </div>
         </div>
