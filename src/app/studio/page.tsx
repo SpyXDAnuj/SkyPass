@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useUser, useFirestore, useDoc } from "@/firebase";
@@ -40,6 +41,8 @@ import { cn } from "@/lib/utils";
 import { getFirebaseApp } from "@/firebase";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import Image from "next/image";
+import placeholderData from "@/app/lib/placeholder-images.json";
 import {
   Dialog,
   DialogContent,
@@ -88,6 +91,8 @@ export default function StudioPage() {
   const [isChangeConfirmOpen, setIsChangeConfirmOpen] = useState(false);
   const [pendingStation, setPendingStation] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+
+  const logo = placeholderData.placeholderImages.find(img => img.id === "minecraft-logo");
 
   const userDocRef = useMemo(() => {
     if (!db || !user) return null;
@@ -236,7 +241,7 @@ export default function StudioPage() {
   if (authLoading && !user) return null;
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/20 overflow-hidden relative">
+    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 overflow-hidden relative flex">
       
       <div className="absolute top-6 right-6 z-50">
         <Button 
@@ -251,8 +256,17 @@ export default function StudioPage() {
 
       <aside className="w-72 border-r border-white/5 bg-black/40 hidden xl:flex flex-col p-8 glass-morphism z-20">
         <div className="flex items-center gap-4 mb-16">
-          <div className="w-12 h-12 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 ring-1 ring-white/20">
-            <Zap className="w-7 h-7 text-white fill-white" />
+          <div className="w-12 h-12 overflow-hidden rounded-2xl shadow-2xl shadow-primary/40 ring-1 ring-white/20">
+            {logo && (
+              <Image 
+                src={logo.imageUrl} 
+                alt="SkyPass Logo" 
+                width={48} 
+                height={48} 
+                className="object-cover"
+                data-ai-hint={logo.imageHint}
+              />
+            )}
           </div>
           <div>
             <span className="font-headline font-bold text-2xl tracking-tighter block leading-none">SkyPass</span>

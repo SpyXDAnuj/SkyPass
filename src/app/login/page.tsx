@@ -5,7 +5,7 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Mail, Lock, Loader2, HelpCircle, Zap } from "lucide-react";
+import { Mail, Lock, Loader2, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
@@ -14,6 +14,8 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc, serverTimestamp, limit } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
+import Image from "next/image";
+import placeholderData from "@/app/lib/placeholder-images.json";
 
 const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
@@ -24,6 +26,8 @@ export default function LoginPage() {
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
+
+  const logo = placeholderData.placeholderImages.find(img => img.id === "minecraft-logo");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +98,6 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen bg-[#07090d] flex flex-col items-center justify-center px-6 overflow-hidden">
-      {/* Abstract background elements */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px]" />
@@ -102,8 +105,17 @@ export default function LoginPage() {
 
       <div className="max-w-md w-full space-y-8 relative z-10">
         <div className="text-center space-y-4">
-          <div className="inline-flex p-3 bg-primary/10 rounded-2xl mb-2 ring-1 ring-primary/20 animate-pulse">
-            <Zap className="w-8 h-8 text-primary" />
+          <div className="inline-flex mb-2 overflow-hidden rounded-2xl ring-2 ring-primary/20 animate-in fade-in zoom-in duration-1000">
+            {logo && (
+              <Image 
+                src={logo.imageUrl} 
+                alt="SkyPass Logo" 
+                width={80} 
+                height={80} 
+                className="object-cover"
+                data-ai-hint={logo.imageHint}
+              />
+            )}
           </div>
           <h1 className="text-5xl font-black font-headline text-white tracking-tighter">SkyPass</h1>
           <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground font-bold">Atmospheric Intelligence Hub</p>

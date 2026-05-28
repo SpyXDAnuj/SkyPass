@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { User, Mail, Lock, ArrowLeft, Loader2, Zap } from "lucide-react";
+import { User, Mail, Lock, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,8 @@ import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc, serverTimestamp, addDoc, collection } from "firebase/firestore";
 import { sendVerificationCode } from "@/ai/flows/send-verification-code";
+import Image from "next/image";
+import placeholderData from "@/app/lib/placeholder-images.json";
 
 const RESTRICTED_EMAIL = "hakainshgames@gmail.com";
 
@@ -27,6 +29,8 @@ export default function RegisterPage() {
   const router = useRouter();
   const auth = useAuth();
   const db = useFirestore();
+
+  const logo = placeholderData.placeholderImages.find(img => img.id === "minecraft-logo");
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +98,19 @@ export default function RegisterPage() {
 
       <div className="max-w-md w-full space-y-8 relative z-10">
         <div className="text-center space-y-4">
-          <Link href="/login" className="inline-flex items-center gap-2 text-muted-foreground font-black text-[10px] uppercase tracking-widest hover:text-white transition-colors group">
+          <div className="inline-flex mb-2 overflow-hidden rounded-2xl ring-2 ring-primary/20">
+            {logo && (
+              <Image 
+                src={logo.imageUrl} 
+                alt="SkyPass Logo" 
+                width={60} 
+                height={60} 
+                className="object-cover"
+                data-ai-hint={logo.imageHint}
+              />
+            )}
+          </div>
+          <Link href="/login" className="flex items-center justify-center gap-2 text-muted-foreground font-black text-[10px] uppercase tracking-widest hover:text-white transition-colors group">
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             <span>Return to Login</span>
           </Link>
