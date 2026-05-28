@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useUser, useFirestore, useDoc } from "@/firebase";
+import { useUser, useFirestore, useDoc, useAuth } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { 
@@ -38,7 +38,6 @@ import { Progress } from "@/components/ui/progress";
 import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-weather-report";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { getFirebaseApp } from "@/firebase";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import Image from "next/image";
@@ -76,6 +75,7 @@ export default function StudioPage() {
   const { user, loading: authLoading } = useUser();
   const router = useRouter();
   const db = useFirestore();
+  const auth = useAuth();
 
   const [weatherData, setWeatherData] = useState<GetWeatherReportOutput | null>(null);
   const [loadingWeather, setLoadingWeather] = useState(true);
@@ -229,9 +229,16 @@ export default function StudioPage() {
   };
 
   const handleLogout = async () => {
-    const { getAuth } = await import('firebase/auth');
-    await getAuth(getFirebaseApp()).signOut();
-    router.push("/login");
+    try {
+      await auth.signOut();
+      router.push("/login");
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "Could not terminate authentication session."
+      });
+    }
   };
 
   const filteredCities = POPULAR_CITIES.filter(city => 
