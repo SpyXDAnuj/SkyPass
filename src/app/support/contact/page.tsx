@@ -21,6 +21,8 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useFirestore } from "@/firebase";
 import { collection, addDoc } from "firebase/firestore";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function ContactSupportPage() {
   const [loading, setLoading] = useState(false);
@@ -48,13 +50,10 @@ export default function ContactSupportPage() {
 
     setLoading(true);
     try {
-      // 1. Send the standard notification (Ticket Dispatch)
       const emailResult = await sendSupportEmail(formData);
       
-      // 2. Type-Specific Logic
       if (formData.supportType === 'ask-question') {
-        // Log the inquiry to Firestore matching backend.json schema
-        const docRef = await addDoc(collection(db, "support_conversations"), {
+        const supportData = {
           email: formData.email,
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -65,17 +64,29 @@ export default function ContactSupportPage() {
             { role: 'user', content: formData.description, timestamp: new Date().toISOString() },
             { role: 'ai', content: emailResult.aiGeneratedResponse, timestamp: new Date().toISOString() }
           ]
-        });
+        };
 
-        toast({
-          title: "Inquiry Dispatched",
-          description: "Check your email for an easy-to-understand response from SkyPass AI.",
-        });
-        
-        setSuccessId(docRef.id);
-        setIsSuccess(true);
+        const colRef = collection(db, "support_conversations");
+        addDoc(colRef, supportData)
+          .then((docRef) => {
+            setSuccessId(docRef.id);
+            setIsSuccess(true);
+            toast({
+              title: "Inquiry Dispatched",
+              description: "Check your email for an easy-to-understand response from SkyPass AI.",
+            });
+            setLoading(false);
+          })
+          .catch(async () => {
+            const permissionError = new FirestorePermissionError({
+              path: colRef.path,
+              operation: 'create',
+              requestResourceData: supportData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            setLoading(false);
+          });
       } else {
-        // For Bugs, Glitches, etc. we run the automated repair agent
         setFixing(true);
         const result = await automatedSupportFix({
           supportType: formData.supportType,
@@ -83,20 +94,17 @@ export default function ContactSupportPage() {
           isDashboardOnline: true 
         });
         setFixResult(result);
+        setLoading(false);
+        setTimeout(() => setFixing(false), 2000);
       }
       
     } catch (error: any) {
-      console.error("Link failure detailed error:", error);
       toast({
         variant: "destructive",
         title: "Link Failure",
         description: "Could not reach SkyPass Support node. System offline.",
       });
-    } finally {
       setLoading(false);
-      if (formData.supportType !== 'ask-question') {
-        setTimeout(() => setFixing(false), 2000);
-      }
     }
   };
 

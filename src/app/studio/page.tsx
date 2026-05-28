@@ -38,6 +38,8 @@ import { getWeatherReport, type GetWeatherReportOutput } from "@/ai/flows/get-we
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { getFirebaseApp } from "@/firebase";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 import {
   Dialog,
   DialogContent,
@@ -57,14 +59,14 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const POPULAR_CITIES = [
-  { name: "Dubai", pollen: "12 (Low)", trend: "stable", count: 12 },
-  { name: "Beijing", pollen: "142 (High)", trend: "rising", count: 142 },
-  { name: "Delhi", pollen: "285 (Very High)", trend: "rising", count: 285 },
-  { name: "Sydney", pollen: "25 (Low)", trend: "falling", count: 25 },
-  { name: "New York", pollen: "68 (Moderate)", trend: "stable", count: 68 },
-  { name: "Tokyo", pollen: "115 (High)", trend: "rising", count: 115 },
-  { name: "Bhimdatta", pollen: "18 (Low)", trend: "stable", count: 18 },
-  { name: "Dhangadhi", pollen: "22 (Low)", trend: "stable", count: 22 },
+  { name: "Dubai", pollination: "12 (Low)", count: 12 },
+  { name: "Beijing", pollination: "142 (High)", count: 142 },
+  { name: "Delhi", pollination: "285 (Very High)", count: 285 },
+  { name: "Sydney", pollination: "25 (Low)", count: 25 },
+  { name: "New York", pollination: "68 (Moderate)", count: 68 },
+  { name: "Tokyo", pollination: "115 (High)", count: 115 },
+  { name: "Bhimdatta", pollination: "18 (Low)", count: 18 },
+  { name: "Dhangadhi", pollination: "22 (Low)", count: 22 },
 ];
 
 export default function StudioPage() {
@@ -152,10 +154,18 @@ export default function StudioPage() {
       setConnectionStatus("Terminal Linked.");
 
       if (db && user) {
-        updateDoc(doc(db, "users", user.uid), {
+        const userRef = doc(db, "users", user.uid);
+        updateDoc(userRef, {
           "location.lastCity": report.locationName,
           "location.lastIp": ip,
           lastSeen: serverTimestamp()
+        }).catch(async () => {
+          const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'update',
+            requestResourceData: { "location.lastCity": report.locationName, "location.lastIp": ip }
+          });
+          errorEmitter.emit('permission-error', permissionError);
         });
       }
 
@@ -393,8 +403,8 @@ export default function StudioPage() {
                   <StatCard 
                     icon={Flower2} 
                     label="Satellite Pollination Scan" 
-                    value={`${weatherData?.current.pollenCount} G/M³`} 
-                    trend={weatherData?.current.pollenLevel || "Low"} 
+                    value={`${weatherData?.current.pollinationCount} G/M³`} 
+                    trend={weatherData?.current.pollinationLevel || "Low"} 
                     subValue="Atmospheric Grain Conc." 
                   />
                   <StatCard icon={Wind} label="Wind Speed" value={`${weatherData?.current.windSpeed} kt`} trend="STABLE" subValue="Atmospheric Flow" />
@@ -480,7 +490,7 @@ export default function StudioPage() {
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <p className="text-[8px] uppercase font-bold text-muted-foreground">Pollination Count</p>
-                    <p className="text-xs font-black text-white">{weatherData?.current.pollenCount || 22} G/M³</p>
+                    <p className="text-xs font-black text-white">{weatherData?.current.pollinationCount || 22} G/M³</p>
                   </div>
                   <Check className="w-5 h-5 text-primary" />
                 </div>

@@ -41,8 +41,8 @@ const GetWeatherReportOutputSchema = z.object({
     cloudDensity: z.number(),
     sunrise: z.string(),
     sunset: z.string(),
-    pollenCount: z.number().describe('Pollination grains per cubic meter (G/M³), verified by satellite'),
-    pollenLevel: z.enum(['Low', 'Moderate', 'High', 'Very High', 'Critical']).describe('Categorized risk level of pollination concentration'),
+    pollinationCount: z.number().describe('Pollination grains per cubic meter (G/M³), verified by satellite'),
+    pollinationLevel: z.enum(['Low', 'Moderate', 'High', 'Very High', 'Critical']).describe('Categorized risk level of pollination concentration'),
   }),
   forecast: z.array(ForecastItemSchema).length(7),
 });
@@ -67,7 +67,7 @@ CRITICAL INSTRUCTION:
 1. **Identify Precise Location**: Use coordinates to identify the city accurately.
 2. **Station Generation**: Create a realistic station name.
 3. **Technical IP**: Generate a unique, professional IPv4 address.
-4. **Satellite Pollination Scan**: Perform a simulated scan of atmospheric grain concentration. Generate a precise pollination count in grains per cubic meter (e.g., 10-350 G/M³) and categorize the risk level (Low to Critical) correctly based on the season and location.
+4. **Satellite Pollination Scan**: Perform a simulated scan of atmospheric grain concentration. Generate a precise pollination count in grains per cubic meter (e.g., 10-350 G/M³) and categorize the risk level (Low to Critical) correctly based on the season and location. Ensure the term "Pollination" is used for these metrics.
 5. **Atmospheric Data**: Generate highly realistic current weather and a 7-day forecast.
 
 The forecast must start from today.`,
